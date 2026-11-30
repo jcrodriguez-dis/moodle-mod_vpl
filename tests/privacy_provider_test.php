@@ -34,11 +34,13 @@ require_once($CFG->dirroot . '/mod/vpl/vpl.class.php');
 require_once($CFG->dirroot . '/mod/vpl/vpl_submission_CE.class.php');
 
 use core_privacy\local\request\contextlist;
+use core_privacy\local\request\contextlist_collection;
 use core_privacy\local\request\transform;
 use core_privacy\local\request\writer;
 use core_privacy\local\request\userlist;
 use core_privacy\local\request\approved_contextlist;
 use core_privacy\local\request\approved_userlist;
+use core_privacy\manager;
 use mod_vpl\util\userpreferences;
 use mod_vpl\tests\base_fixture;
 use mod_vpl\privacy\provider;
@@ -158,6 +160,43 @@ final class privacy_provider_test extends base_fixture {
             $this->assertEquals(count($vpls), $contexts->count(), "User {$users[$i]->username}");
             $this->check_vpls_contexts($vpls, $contexts, "User {$users[$i]->username}");
         }
+    }
+
+    /**
+     * Test that the privacy manager dispatches VPL user data requests to the provider.
+     */
+    public function test_manager_dispatches_user_data_requests(): void {
+        global $CFG, $DB;
+
+        $this->export_set_up();
+        $user = $this->students[4];
+        $vplid = $this->vplonefile->get_instance()->id;
+        $context = $this->vplonefile->get_context();
+        $userdatadir = "{$CFG->dataroot}/vpl_data/{$vplid}/usersdata/{$user->id}";
+        $this->assertTrue(is_dir($userdatadir));
+
+        $manager = $this->getMockBuilder(manager::class)
+            ->onlyMethods(['get_component_list'])
+            ->getMock();
+        $manager->method('get_component_list')->willReturn(['mod_vpl']);
+
+        $contextlistcollection = $manager->get_contexts_for_userid($user->id);
+        $contextlist = $contextlistcollection->get_contextlist_for_component('mod_vpl');
+        $this->assertNotNull($contextlist);
+        $this->assertContains($context->id, array_map('intval', $contextlist->get_contextids()));
+
+        $approved = new approved_contextlist($user, 'mod_vpl', $contextlist->get_contextids());
+        $approvedcollection = new contextlist_collection($user->id);
+        $approvedcollection->add_contextlist($approved);
+
+        $manager->export_user_data($approvedcollection);
+        $data = writer::with_context($context)->get_data([get_string('privacy:submissionpath', 'vpl', 1)]);
+        $this->assertInstanceOf('stdClass', $data);
+        $this->assertEquals('algo', $data->comments);
+
+        $manager->delete_data_for_user($approvedcollection);
+        $this->assertSame(0, $DB->count_records('vpl_submissions', ['vpl' => $vplid, 'userid' => $user->id]));
+        $this->assertDirectoryDoesNotExist($userdatadir);
     }
 
     /**
