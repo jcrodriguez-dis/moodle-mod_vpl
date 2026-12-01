@@ -924,7 +924,7 @@ class mod_vpl_submission {
             $grader = $this->get_grader($inst->grader);
             $a = new stdClass();
             $a->date = userdate($inst->dategraded);
-            $a->gradername = fullname($grader);
+            $a->gradername = s(fullname($grader));
             $ret .= get_string('gradedonby', VPL, $a) . '<br>';
             if ($this->vpl->get_grade() != 0) {
                 $ret .= $this->vpl->str_setting(vpl_get_gradenoun_str(), $this->get_grade_core(), false, 'core') . '<br>';
@@ -1030,14 +1030,14 @@ class mod_vpl_submission {
                         'id' => $userid,
                 ]);
             if ($user) {
-                $userinfo = $OUTPUT->user_picture($user) . ' '  . fullname($user);
+                $userinfo = $OUTPUT->user_picture($user) . ' '  . s(fullname($user));
                 echo get_string('submittedby', VPL, $userinfo) . '<br>';
             }
             $users = $this->vpl->get_group_members($this->instance->groupid);
             $needbr = false;
             foreach ($users as $u) {
                 if ($u->id != $userid) {
-                    echo $OUTPUT->user_picture($u) . ' ' . fullname($u);
+                    echo $OUTPUT->user_picture($u) . ' ' . s(fullname($u));
                     $needbr = true;
                 }
             }

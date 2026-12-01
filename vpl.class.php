@@ -1272,11 +1272,12 @@ class mod_vpl {
         if ($this->is_group_activity()) {
             $group = $this->get_usergroup($user->id);
             if ($group !== false) {
+                $groupname = s($group->name);
                 if ($withlink) {
                     $url = vpl_abs_href('/user/index.php', 'id', $this->get_course()->id, 'group', $group->id);
-                    return '<a href="' . $url . '">' . s($group->name) . '</a>';
+                    return '<a href="' . $url . '">' . $groupname . '</a>';
                 } else {
-                    return $group->name;
+                    return $groupname;
                 }
             }
             return '';

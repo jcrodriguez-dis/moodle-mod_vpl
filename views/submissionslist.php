@@ -317,7 +317,7 @@ function vpl_show_graders_table($id, $usernumber, $gradersdata) {
             $graderdata = [
                     $gradernumber,
                     $picture,
-                    fullname($grader),
+                    s(fullname($grader)),
                     sprintf('%d/%d  (%5.2f%%)', $marks, $usernumber, (float) 100.0 * $marks / $usernumber),
             ];
             $tablegraders->add_data($graderdata);
@@ -658,7 +658,7 @@ foreach ($alldata as $data) {
             } else {
                 $gradersdata[$graderid] = 1;
             }
-            $grader = fullname($graderuser);
+            $grader = s(fullname($graderuser));
             $gradedon = userdate($subinstance->dategraded);
             if ($showgrades) {
                 $gradecomments .= $submission->get_detailed_grade();

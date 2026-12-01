@@ -378,7 +378,7 @@ class mod_vpl_grade_form extends moodleform {
             $subhref = vpl_mod_href('forms/gradesubmission.php', 'id', $id, 'userid', $userid, 'submissionid', $subinstance->id);
             $gradingdetails = new stdClass();
             $gradingdetails->date = userdate($subinstance->dategraded);
-            $gradingdetails->gradername = fullname(mod_vpl_submission::get_grader($subinstance->grader));
+            $gradingdetails->gradername = s(fullname(mod_vpl_submission::get_grader($subinstance->grader)));
             $subinfo = '<a href="' . $subhref . '">' . get_string('gradedonby', VPL, $gradingdetails) . '</a>';
         } else {
             $attributes['disabled'] = 'disabled';

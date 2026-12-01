@@ -36,7 +36,7 @@ class file_from_zip extends file_from_dir {
         $ret = '';
         $ret .= s($this->filename);
         if ($this->userid != '') {
-            $ret .= ' ' . self::$usersname[$this->userid];
+            $ret .= ' ' . s(self::$usersname[$this->userid]);
         }
         return $ret;
     }

@@ -90,7 +90,7 @@ $PAGE->set_heading($course->fullname);
 
 // Print header.
 echo $OUTPUT->header();
-echo $OUTPUT->heading($username);
+echo $OUTPUT->heading(s($username));
 echo '<h2>' . $strtitle . '</h2>';
 
 @set_time_limit($timelimit);

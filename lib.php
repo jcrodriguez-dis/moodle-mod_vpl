@@ -655,7 +655,7 @@ function vpl_print_recent_mod_activity($activity, $courseid, $detail, $modnames,
         echo '</div>';
     }
     echo '<div class="user">';
-    $fullname = fullname($activity->user, $viewfullnames);
+    $fullname = s(fullname($activity->user, $viewfullnames));
     echo "<a href=\"{$CFG->wwwroot}/user/view.php?id={$activity->user->id}&amp;course=$courseid\">" . "{$fullname}</a> - ";
     $link = vpl_mod_href('forms/submissionview.php', 'id', $activity->cmid, 'userid', $activity->user->id, 'inpopup', 1);
     echo '<a href="' . $link . '">' . userdate($activity->timestamp) . '</a>';

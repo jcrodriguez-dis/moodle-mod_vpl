@@ -66,7 +66,7 @@ flush();
 echo '<h2>' . s(get_string('evaluating', VPL)) . '</h2>';
 $user = $DB->get_record('user', [ 'id' => $userid ]);
 $text = ' ' . $vpl->user_picture($user);
-$text .= ' ' . fullname($user);
+$text .= ' ' . s(fullname($user));
 echo $OUTPUT->box($text);
 $ajaxurl = "edit.json.php?id={$id}&userid={$userid}&action=";
 if (optional_param('grading', 0, PARAM_INT)) {

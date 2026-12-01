@@ -153,7 +153,7 @@ if (
             // Change grade info at parent window.
             $gradedata = new stdClass();
             $gradedata->grade = $submission->get_grade_core();
-            $gradedata->grader = fullname($submission->get_grader($USER->id));
+            $gradedata->grader = s(fullname($submission->get_grader($USER->id)));
             $gradedata->gradedon = userdate($submission->get_instance()->dategraded);
             if (isset($fromform->savenext)) {
                 $nexturl = $CFG->wwwroot . '/mod/vpl/forms/gradesubmission.php?id=' . $id . '&inpopup=1&userid=';

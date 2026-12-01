@@ -105,7 +105,7 @@ class file_from_dir extends file_from_base {
         $ret .= s($this->filename) . ' ';
         $ret .= '</a>';
         if ($this->userid != '') {
-            $ret .= ' ' . self::$usersname[$this->userid];
+            $ret .= ' ' . s(self::$usersname[$this->userid]);
         }
         return $ret;
     }

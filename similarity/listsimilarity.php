@@ -114,7 +114,7 @@ if (! $currentgroup) {
     $currentgroup = '';
 } else {
     if (groups_group_exists($currentgroup)) {
-        echo groups_get_group_name($currentgroup);
+        echo s(groups_get_group_name($currentgroup));
     }
 }
 

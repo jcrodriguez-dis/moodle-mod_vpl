@@ -110,10 +110,10 @@ foreach ($ovpls as $ovpl) {
                 if ($nogroup == '') {
                     $nogroup = get_string('nogroupsassigned', 'group') . ':<ul>';
                 }
-                $nogroup .= '<li>' . fullname($student) . '</li>';
+                $nogroup .= '<li>' . s(fullname($student)) . '</li>';
             }
             if (count($student->groups) > 1) {
-                $multigroup .= fullname($student)  . ' ' . get_string('groups', 'group') . ':<ul>';
+                $multigroup .= s(fullname($student)) . ' ' . get_string('groups', 'group') . ':<ul>';
                 foreach ($student->groups as $groupid) {
                     $multigroup .= '<li>' . s($groups[$groupid]->name) . '</li>';
                 }
