@@ -31,22 +31,23 @@ require_once(dirname(__FILE__) . '/vpl.class.php');
  * Set get vpl session var
  *
  * @param string $varname name of the session var without 'vpl_'
- * @param string $default default value
+ * @param int|string $default default value
  * @param string $parname optional parameter name
- * @return $varname/param value
+ * @return int|string $varname/param value
  * @codeCoverageIgnore
  */
 function vpl_get_set_session_var($varname, $default, $parname = null) {
     global $SESSION;
+    $datatype = is_int($default) ? PARAM_INT : PARAM_NOTAGS;
     if ($parname == null) {
         $parname = $varname;
     }
     $res = $default;
     $fullname = 'vpl_' . $varname;
     if (isset($SESSION->$fullname)) {
-        $res = $SESSION->$fullname;
+        $res = clean_param($SESSION->$fullname, $datatype);
     }
-    $res = optional_param($parname, $res, PARAM_RAW);
+    $res = optional_param($parname, $res, $datatype);
     $SESSION->$fullname = $res;
     return $res;
 }

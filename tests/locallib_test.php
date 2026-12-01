@@ -244,37 +244,51 @@ final class locallib_test extends \advanced_testcase {
      */
     public function test_vpl_get_set_session_var(): void {
         global $SESSION;
-        $nosession = false;
-        $nopost = false;
-        if (!isset($SESSION)) {
-            $nosession = true;
-        } else {
-            $sessionsave = $SESSION;
-        }
-        if (!isset($_POST)) {
-            $nopost = true;
-        } else {
-            $postsave = $_POST;
-        }
+        $sessionsave = $SESSION ?? null;
+        $postsave = $_POST;
         $SESSION = new \stdClass();
-        $SESSION->vpl_testvpl1 = 'testdata';
-        $this->assertEquals('testdata', vpl_get_set_session_var('testvpl1', 'nada'));
-        $this->assertEquals('nada', vpl_get_set_session_var('testvpl2', 'nada'));
-        $_POST['testvpl3'] = 'algo';
-        $this->assertEquals('algo', vpl_get_set_session_var('testvpl3', 'nada'));
-        $SESSION->vpl_testvpl4 = 'testdata 4';
-        $this->assertEquals('testdata 4', vpl_get_set_session_var('testvpl4', 'nada'));
-        $_POST['testvpl5'] = 'algo 5';
-        $this->assertEquals('algo 5', vpl_get_set_session_var('testvpl5', 'nada'));
-        if ($nopost) {
-            unset($_POST);
-        } else {
+
+        try {
+            $SESSION->vpl_testvpl1 = 'testdata';
+            $this->assertSame('testdata', vpl_get_set_session_var('testvpl1', 'nada'));
+            $this->assertSame('nada', vpl_get_set_session_var('testvpl2', 'nada'));
+
+            $_POST['testvpl3'] = 'algo_test-3';
+            $this->assertSame('algo_test-3', vpl_get_set_session_var('testvpl3', 'nada'));
+            $this->assertSame('algo_test-3', $SESSION->vpl_testvpl3);
+
+            $SESSION->vpl_testvpl4 = 'testdata 4<script>';
+            $this->assertSame('testdata 4', vpl_get_set_session_var('testvpl4', 'nada'));
+            $_POST['testvpl5'] = 'algo 5<script>';
+            $this->assertSame('algo 5', vpl_get_set_session_var('testvpl5', 'nada'));
+
+            $_POST['testvpl6'] = '42';
+            $this->assertSame(42, vpl_get_set_session_var('testvpl6', 10));
+            $this->assertSame(42, $SESSION->vpl_testvpl6);
+
+            $SESSION->vpl_testvpl7 = 'not-an-integer';
+            $this->assertSame(0, vpl_get_set_session_var('testvpl7', 10));
+            $this->assertSame(0, $SESSION->vpl_testvpl7);
+
+            $_POST['testvpl8'] = '-5';
+            $this->assertSame(-5, vpl_get_set_session_var('testvpl8', 10));
+            $this->assertSame(-5, $SESSION->vpl_testvpl8);
+
+            $_POST['testvpl9'] = '0';
+            $this->assertSame(0, vpl_get_set_session_var('testvpl9', 0));
+
+            $_POST['externalname'] = 'last name';
+            $this->assertSame('last name', vpl_get_set_session_var('testvpl10', 'firstname', 'externalname'));
+
+            $SESSION->vpl_testvpl11 = '25';
+            $this->assertSame(25, vpl_get_set_session_var('testvpl11', 10));
+        } finally {
             $_POST = $postsave;
-        }
-        if ($nosession) {
-            unset($SESSION);
-        } else {
-            $SESSION = $sessionsave;
+            if ($sessionsave === null) {
+                unset($SESSION);
+            } else {
+                $SESSION = $sessionsave;
+            }
         }
     }
 

@@ -279,7 +279,7 @@ $sortdir = vpl_get_set_session_var('sortdir', SORT_DESC);
 $instancefilter = vpl_get_set_session_var('selection', 'none');
 $sectionfilter = vpl_get_set_session_var('section', 'all');
 $activitymodefilter = vpl_get_set_session_var('activitymode', 'all');
-$detailedmore = vpl_get_set_session_var('detailedmore', '0');
+$detailedmore = vpl_get_set_session_var('detailedmore', 0);
 $download = optional_param('download', '', PARAM_ALPHA);
 $downloading = $download != '';
 
