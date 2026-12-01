@@ -89,7 +89,8 @@ class restore_vpl_activity_structure_step extends \restore_activity_structure_st
         $paths[] = new restore_path_element('override', '/activity/vpl/overrides/override');
         $paths[] = new restore_path_element('seb', '/activity/vpl/seb');
         if ($userinfo) {
-            $paths[] = new restore_path_element('assigned_variation', '/activity/vpl/assigned_variations/assigned_variation');
+            $assignedvariationspath = '/activity/vpl/variations/variation/asigned_variations/asigned_variation';
+            $paths[] = new restore_path_element('assigned_variation', $assignedvariationspath);
             $paths[] = new restore_path_element('assigned_override', '/activity/vpl/assigned_overrides/assigned_override');
             $paths[] = new restore_path_element('submission', '/activity/vpl/submissions/submission');
             $paths[] = new restore_path_element(
@@ -132,7 +133,7 @@ class restore_vpl_activity_structure_step extends \restore_activity_structure_st
         }
         // Insert the choice record.
         $newitemid = $DB->insert_record('vpl', $data);
-        // Immediately after inserting "activity" record, call this.
+        // Save the basedon name for a plan B if basedon id is not found.
         if (isset($data->basedon) && $data->basedon > 0 && isset($data->basedonname)) {
             $this->basedonnames[$newitemid] = $data->basedonname;
         }
@@ -196,7 +197,8 @@ class restore_vpl_activity_structure_step extends \restore_activity_structure_st
 
         $data = (object) $data;
         $data->vpl = $this->get_new_parentid('vpl');
-        $DB->insert_record('vpl_variations', $data);
+        $newid = $DB->insert_record('vpl_variations', $data);
+        $this->set_mapping('vpl_variation', $data->id, $newid);
     }
 
     /**
