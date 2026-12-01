@@ -355,17 +355,22 @@ function remove_vpl_executable_files {
 	rm -f vpl_wexecution
 	rm -f vpl_execution_in_gui
 }
+
 #Decode BASE64 files
-get_source_files b64
-for FILENAME in "${SOURCE_FILES_ARRAY[@]}"
-do
-	if [ -f "$FILENAME" ] ; then
-		BINARY=$(echo "$FILENAME" | sed -r "s/\.b64$//")
-		if [ ! -f  "$BINARY" ] ; then
-			base64 -d < "$FILENAME" > "$BINARY"
+BASE64_DECODED_APPLY_FILE=.vpl_base64_decoded_apply
+if [ ! -f "$BASE64_DECODED_APPLY_FILE" ] ; then
+	get_source_files b64
+	for FILENAME in "${SOURCE_FILES_ARRAY[@]}"
+	do
+		if [ -f "$FILENAME" ] ; then
+			BINARY=$(echo "$FILENAME" | sed -r "s/\.b64$//")
+			if [ ! -f  "$BINARY" ] ; then
+				base64 -d < "$FILENAME" > "$BINARY"
+			fi
 		fi
-	fi
-done
+	done
+	touch "$BASE64_DECODED_APPLY_FILE"
+fi
 SOURCE_FILES=""
 SOURCE_FILES_ARRAY=()
 if [ -x pre_vpl_run.sh ] ; then
@@ -388,4 +393,15 @@ if [ -x pre_vpl_run.sh ] ; then
 		./pre_vpl_run.sh
 		rm -f pre_vpl_run.sh
 	fi
+fi
+# if no execution files exist, set dumb terminal and disable colors
+if [ ! -f vpl_execution ] && [ ! -f vpl_wexecution ] && [ ! -f vpl_execution_in_gui ] ; then
+	export NO_COLOR=1
+	export TERM=dumb
+	export GCC_COLORS=""
+	export CLICOLOR=0
+	export CLICOLOR_FORCE=0
+	export FORCE_COLOR=0
+	export CARGO_TERM_COLOR=never
+	export JAVA_OPTS="$JAVA_OPTS -Dkotlin.colors.enabled=false"
 fi

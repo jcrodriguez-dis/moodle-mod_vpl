@@ -21,7 +21,7 @@ if [ "$1" == "version" ] ; then
 	exit
 fi
 get_source_files vhdl vhd
-export TERM=dumb
+
 # Process request based on compiler detected
 if [ "$PROGRAM" == "ghdl" ] ; then
 	get_first_source_file vhdl vhd

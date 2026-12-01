@@ -9,7 +9,6 @@
 # load common script and check programs
 . common_script.sh
 
-export TERM=dumb
 check_program rustc
 check_program ddd gdb
 if [ "$1" == "version" ] ; then

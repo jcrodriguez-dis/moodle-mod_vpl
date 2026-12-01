@@ -13,7 +13,7 @@ if [ "$1" == "version" ] ; then
 	get_program_version -v
 fi
 check_program node nodejs
-export TERM=dumb
+
 get_source_files ts
 for FILENAME in "${SOURCE_FILES_ARRAY[@]}"
 do

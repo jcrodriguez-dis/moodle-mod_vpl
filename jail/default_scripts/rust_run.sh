@@ -8,7 +8,7 @@
 # @vpl_script_description Using rustc with math and util libs
 # load common script and check programs
 . common_script.sh
-export TERM=dumb
+
 check_program rustc
 if [ "$1" == "version" ] ; then
 	get_program_version --version
