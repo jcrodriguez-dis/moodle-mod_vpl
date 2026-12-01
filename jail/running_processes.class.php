@@ -85,9 +85,30 @@ class vpl_running_processes {
      * @return object|false Process record or false if not found.
      */
     public static function get_by_id(int $vplid, int $userid, int $processid) {
-        global $DB;
-        $params = ['id' => $processid, 'vpl' => $vplid, 'userid' => $userid];
-        return $DB->get_record(self::TABLE, $params);
+        global $CFG, $DB;
+        require_once($CFG->dirroot . '/mod/vpl/vpl.class.php');
+        $vpl = new mod_vpl(null, $vplid);
+        if ($vpl->is_group_activity()) {
+            $params = ['id' => $processid, 'vpl' => $vplid];
+            $record = $DB->get_record(self::TABLE, $params);
+            if (!$record) {
+                return false;
+            }
+            // Ensure process is linked to the same group as the user.
+            if ($record->userid == $userid) {
+                return $record;
+            }
+            $usergroup = $vpl->get_usergroup($userid);
+            $processusergroup = $vpl->get_usergroup($record->userid);
+            if ($usergroup && $processusergroup && $usergroup->id == $processusergroup->id) {
+                return $record;
+            } else {
+                return false;
+            }
+        } else {
+            $params = ['id' => $processid, 'vpl' => $vplid, 'userid' => $userid];
+            return $DB->get_record(self::TABLE, $params);
+        }
     }
 
     /**
