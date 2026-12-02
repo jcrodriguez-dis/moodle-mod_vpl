@@ -444,17 +444,12 @@ class file_group {
      * @param bool $watermark bool Adds watermark to files
      */
     public function generate_zip_file(bool $watermark = false) {
-        global $CFG;
         global $USER;
         $zip = new \ZipArchive();
-        $dir = $CFG->dataroot . '/temp/vpl';
-        if (! file_exists($dir)) {
-            mkdir($dir, $CFG->directorypermissions, true);
-        }
-        $zipfilename = tempnam($dir, 'zip');
+        $zipfilename = make_request_directory() . '/group_of_files.zip';
         $filelist = $this->getFileList();
         if (count($filelist) > 0) {
-            if ($zip->open($zipfilename, \ZipArchive::OVERWRITE) === true) {
+            if ($zip->open($zipfilename, \ZipArchive::CREATE) === true) {
                 foreach ($filelist as $filename) {
                     $data = $this->getFileData($filename);
                     if ($watermark) {

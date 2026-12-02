@@ -216,9 +216,8 @@ class preprocess {
      * @return string Full path to the ZIP file.
      */
     public static function get_zip_filepath($vplid, $zipname) {
-        global $CFG;
-        $zipname = basename($zipname);
-        return $CFG->dataroot . '/temp/vpl_zip/' . $vplid . '_' . $zipname;
+        $sesskey = sesskey();
+        return make_temp_directory("mod_vpl/similarity/{$vplid}/{$sesskey}/") . clean_filename(basename($zipname));
     }
 
     /**

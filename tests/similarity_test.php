@@ -41,14 +41,16 @@ final class similarity_test extends \advanced_testcase {
      */
     public function test_get_zip_filepath(): void {
         global $CFG;
-        $base = $CFG->dataroot . '/temp/vpl_zip/';
-        $expect = $base . '2_z1';
+        $base = $CFG->tempdir . '/mod_vpl/similarity/';
+        $sessionpath = sesskey() . '/';
+        $expect = $base . '2/' . $sessionpath . 'z1';
         $res = \mod_vpl\similarity\preprocess::get_zip_filepath(2, 'z1');
         $this->assertEquals($expect, $res);
-        $expect = $base . '456_z1.algo';
+        $this->assertSame($res, \mod_vpl\similarity\preprocess::get_zip_filepath(2, 'z1'));
+        $expect = $base . '456/' . $sessionpath . 'z1.algo';
         $res = \mod_vpl\similarity\preprocess::get_zip_filepath(456, 'z1.algo');
         $this->assertEquals($expect, $res);
-        $expect = $base . '45633_z1.algo';
+        $expect = $base . '45633/' . $sessionpath . 'z1.algo';
         $res = \mod_vpl\similarity\preprocess::get_zip_filepath(45633, '/valor/h.33/nada/z1.algo');
         $this->assertEquals($expect, $res);
     }
@@ -62,11 +64,13 @@ final class similarity_test extends \advanced_testcase {
         \mod_vpl\similarity\preprocess::create_zip_file(434, '/asg/z1', 'contents');
         $this->assertTrue(is_readable($path), $path);
         $contents = file_get_contents($path);
-        $this->assertEquals($contents, 'contents');
+        $this->assertEquals('contents', $contents);
+        unlink($path);
         $path = \mod_vpl\similarity\preprocess::get_zip_filepath(0, '1');
         \mod_vpl\similarity\preprocess::create_zip_file(0, '1', 'contenido');
         $this->assertTrue(is_readable($path), $path);
         $contents = file_get_contents($path);
-        $this->assertEquals($contents, 'contenido');
+        $this->assertEquals('contenido', $contents);
+        unlink($path);
     }
 }

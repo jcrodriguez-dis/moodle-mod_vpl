@@ -396,6 +396,8 @@ final class file_group_test extends \advanced_testcase {
         $zipfilename = $fgp->generate_zip_file();
         $this->assertTrue($zipfilename !== false);
         $this->assertFileExists($zipfilename);
+        $this->assertStringStartsWith(get_request_storage_directory(), $zipfilename);
+        $this->assertSame('group_of_files.zip', basename($zipfilename));
         $zip = new \ZipArchive();
         $result = $zip->open($zipfilename);
         $this->assertTrue($result, "Error code: $result  status: {$zip->getStatusString()}");
@@ -404,7 +406,8 @@ final class file_group_test extends \advanced_testcase {
             $zipfiles[$zip->getNameIndex($i)] = $zip->getFromIndex($i);
         }
         $this->assertTrue($zip->close());
-        $this->assertTrue(unlink($zipfilename));
+        unlink($zipfilename);
+        $this->assertFileDoesNotExist($zipfilename);
         $this->assertEquals($expectedfiles, $zipfiles);
     }
     /**

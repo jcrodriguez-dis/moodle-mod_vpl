@@ -196,15 +196,8 @@ foreach ($list as $uginfo) {
 }
 
 $zip = new ZipArchive();
-$dir = $CFG->dataroot . '/temp/vpl';
-if (! file_exists($dir)) {
-    mkdir($dir, $CFG->directorypermissions, true);
-}
-$zipfilename = tempnam($dir, 'zip');
-if ($zipfilename === false || ! file_exists($zipfilename)) {
-    throw new moodle_exception('cannotopenzip');
-}
-if ($zip->open($zipfilename, ZipArchive::OVERWRITE) === true) {
+$zipfilename = make_request_directory() . '/submissionsfiles.zip';
+if ($zip->open($zipfilename, ZipArchive::CREATE) === true) {
     $ziperrors = '';
     $nsubmissions = 0;
     $sizearchived = 0;

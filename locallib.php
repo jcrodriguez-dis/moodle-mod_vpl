@@ -171,30 +171,7 @@ function vpl_output_zip($zipfilename, $name) {
         debugging("Zip file not found " . $zipfilename, DEBUG_DEVELOPER);
         throw new moodle_exception('error:zipnotfound', 'mod_vpl');
     }
-    // Send zipdata.
-    $blocksize = 1000 * 1024;
-    $size = filesize($zipfilename);
-    $cname = rawurlencode($name . '.zip');
-    $contentdisposition = 'Content-Disposition: attachment;';
-    $contentdisposition .= ' filename="' . $name . '.zip";';
-    $contentdisposition .= ' filename*=utf-8\'\'' . $cname;
-
-    @header('Content-Length: ' . $size);
-    @header('Content-Type: application/zip; charset=utf-8');
-    @header($contentdisposition);
-    @header('Cache-Control: private, must-revalidate, pre-check=0, post-check=0, max-age=0');
-    @header('Content-Transfer-Encoding: binary');
-    @header('Expires: 0');
-    @header('Pragma: no-cache');
-    @header('Accept-Ranges: none');
-    // Get zip data.
-    $offset = 0;
-    while ($offset < $size) {
-        echo file_get_contents($zipfilename, false, null, $offset, $blocksize);
-        $offset += $blocksize;
-    }
-    // Remove zip file.
-    unlink($zipfilename);
+    send_temp_file($zipfilename, clean_filename($name . '.zip'));
 }
 
 /**
