@@ -16,7 +16,7 @@
 /**
  * Binary files extension methods. Add to VPLFile object.
  *
- * @copyright 2013 Juan Carlos Rodríguez-del-Pino
+ * @copyright 2026 Juan Carlos Rodríguez-del-Pino
  * @license http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @author Juan Carlos Rodríguez-del-Pino <jcrodriguez@dis.ulpgc.es>
  */
@@ -30,7 +30,7 @@ export const binaryExtension = function() {
         'img': '<img />',
         'audio': '<audio controls></audio>',
         'video': '<video controls></video>',
-        'embed': '<embed></embed>',
+        'embed': '<embed />',
         'binary': '<div></div>'
     };
     this.isBinary = function() {
