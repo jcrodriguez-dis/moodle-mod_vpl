@@ -39,7 +39,7 @@ $result->error = '';
 try {
     require_once(dirname(__FILE__) . '/edit.class.php');
     $id = required_param('id', PARAM_INT); // Course module id.
-    [$course] = get_course_and_cm_from_cmid($id, 'vpl');
+    [$course, $cm] = get_course_and_cm_from_cmid($id, 'vpl');
     require_login($course);
 
     $action = required_param('action', PARAM_ALPHANUMEXT);
@@ -47,11 +47,25 @@ try {
     $subid = optional_param('subid', false, PARAM_INT);
     $copy = optional_param('privatecopy', false, PARAM_INT);
     $vpl = new mod_vpl($id);
-    $allow = $vpl->has_capability(VPL_SUBMIT_CAPABILITY);
-    $allow = $allow || $vpl->has_capability(VPL_GRADE_CAPABILITY);
-    $allow = $allow || $vpl->has_capability(VPL_MANAGE_CAPABILITY);
+    $allow = $vpl->has_capability(VPL_SUBMIT_CAPABILITY) || $vpl->is_teacher();
     if (! $allow) {
         throw new Exception(get_string('notavailable'));
+    }
+    $modevplquestion = $vpl->is_vpl_question_mode();
+    // Check for allowed actions for students in VPL question mode.
+    if ($modevplquestion && !$vpl->is_teacher()) {
+        // Intencional behavior: students in VPL question mode are only allowed to perform certain actions,
+        // and without requiring passing common access conditions.
+        // This request commonly came from the VPL question interface.
+        // Note that actions like 'save' or 'update' are not allowed for students in VPL question mode.
+        $allowedactions = ['run', 'debug', 'evaluate', 'retrieve', 'cancel', 'getjails'];
+        if (!in_array($action, $allowedactions)) {
+            throw new Exception(get_string('notavailable'));
+        }
+        // Students in VPL question mode bypass common access checks for allowed actions.
+        // The risk of this behavior is outside VPL plugin.
+    } else {
+        require_login($course, true, $cm);
     }
     $PAGE->set_url(new moodle_url('/mod/vpl/forms/edit.json.php', [
             'id' => $id,
@@ -70,7 +84,6 @@ try {
     }
     $actiondata = json_decode($rawdata, null, 512, JSON_INVALID_UTF8_SUBSTITUTE);
     mod_vpl_edit::checksesskey($vpl, $actiondata);
-    $modevplquestion = $vpl->is_vpl_question_mode();
     $cansubmit = $vpl->is_submit_able() || $modevplquestion;
     $canview = $vpl->is_visible() || $modevplquestion;
     if (! $userid || $userid == $USER->id) { // Acting on own submission.
