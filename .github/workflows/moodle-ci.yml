@@ -63,14 +63,15 @@ jobs:
 
       - name: Initialise moodle-plugin-ci
         run: |
-          composer create-project -n --no-dev --prefer-dist moodlehq/moodle-plugin-ci ci ^4
+          composer create-project -n --no-dev --prefer-dist moodlehq/moodle-plugin-ci ci 4.5.11
           echo $(cd ci/bin; pwd) >> $GITHUB_PATH
           echo $(cd ci/vendor/bin; pwd) >> $GITHUB_PATH
           sudo locale-gen en_AU.UTF-8
           echo "NVM_DIR=$HOME/.nvm" >> $GITHUB_ENV
 
       - name: Install moodle-plugin-ci
-        run: moodle-plugin-ci install --plugin ./plugin --db-host=127.0.0.1
+        id: install-ci
+        run: moodle-plugin-ci install -vvv --plugin ./plugin --db-host=127.0.0.1
         env:
           DB: ${{ matrix.database }}
           MOODLE_BRANCH: ${{ matrix.moodle-branch }}
@@ -78,45 +79,45 @@ jobs:
           # MOODLE_APP: 'true'
 
       - name: PHP Lint
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.install-ci.outcome == 'success' }}
         run: moodle-plugin-ci phplint
 
       - name: PHP Mess Detector
         continue-on-error: true # This step will show errors but will not fail
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.install-ci.outcome == 'success' }}
         run: moodle-plugin-ci phpmd
 
       - name: Moodle Code Checker
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.install-ci.outcome == 'success' }}
         run: moodle-plugin-ci phpcs --max-warnings 0
 
       - name: Moodle PHPDoc Checker
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.install-ci.outcome == 'success' }}
         run: moodle-plugin-ci phpdoc --max-warnings 0
 
       - name: Validating
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.install-ci.outcome == 'success' }}
         run: moodle-plugin-ci validate
 
       - name: Check upgrade savepoints
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.install-ci.outcome == 'success' }}
         run: moodle-plugin-ci savepoints
 
       - name: Mustache Lint
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.install-ci.outcome == 'success' }}
         run: moodle-plugin-ci mustache
 
       - name: Grunt
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.install-ci.outcome == 'success' }}
         run: moodle-plugin-ci grunt --max-lint-warnings 0
 
       - name: PHPUnit tests
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.install-ci.outcome == 'success' }}
         run: moodle-plugin-ci phpunit --fail-on-warning
 
       - name: Behat features
         id: behat
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.install-ci.outcome == 'success' }}
         run: moodle-plugin-ci behat --profile chrome --scss-deprecations
 
       - name: Install valgrind
@@ -127,19 +128,19 @@ jobs:
           sudo apt-get install -y valgrind
 
       - name: Tests of VPL default "Basic I/O test" for students' programs
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.install-ci.outcome == 'success' }}
         run: ./plugin/tests/vpl_evaluate/test_vpl_evaluate.sh
 
       - name: Tests tester of automatic evaluation of students' programs
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.install-ci.outcome == 'success' }}
         run: ./plugin/tests/vpl_evaluate/test_tester_vpl_evaluate.sh
 
       - name: Tests of default scripts
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.install-ci.outcome == 'success' }}
         run: ./plugin/tests/default_scripts/default_scripts_test.sh
 
       - name: Tests of evaluators subplugins
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.install-ci.outcome == 'success'  }}
         run: |
           cd ./plugin/evaluator
           for evaluator in */; do
