@@ -26,8 +26,8 @@
  defined('MOODLE_INTERNAL') || die();
 
 $messageproviders = [
-    'capability' => 'moodle/site:config',
     'bad_jailservers' => [
+        'capability' => 'moodle/site:config',
         'defaults' => [
             'pop-up' => MESSAGE_PERMITTED,
             // Equivalent to email' => MESSAGE_PERMITTED + MESSAGE_DEFAULT_ENABLED.
