@@ -38,6 +38,7 @@ require_once($CFG->dirroot . '/mod/vpl/vpl.class.php');
 require_once($CFG->dirroot . '/mod/vpl/vpl_submission_CE.class.php');
 
 use mod_vpl\tests\base_fixture;
+use mod_vpl\tests\testable_submission_ce;
 
 /**
  * Unit tests for submission class.
@@ -816,6 +817,72 @@ final class submission_test extends base_fixture {
         ));
         $submission->cancelprocess();
         $this->assertTrue(true);
+    }
+
+    /**
+     * Group members own their tasks even when another member submitted the shared files.
+     *
+     * @covers \mod_vpl_submission_CE::run
+     * @covers \mod_vpl_submission_CE::retrieveresult
+     * @covers \mod_vpl_submission_CE::cancelprocess
+     */
+    public function test_group_work_processes_are_owned_by_the_running_user(): void {
+        $submitter = $this->students[0];
+        $teammate = $this->students[2];
+        $submissionrecord = $this->vplteamwork->last_user_submission($teammate->id);
+        $this->assertNotFalse($submissionrecord);
+        $this->assertEquals($submitter->id, $submissionrecord->userid);
+        $this->assertEquals($this->groups[0]->id, $submissionrecord->groupid);
+
+        $this->setUser($teammate);
+        $submission = new testable_submission_ce($this->vplteamwork, $submissionrecord);
+        $response = $submission->run(mod_vpl_submission_CE::TRUN);
+        $process = \vpl_running_processes::get_by_id(
+            $this->vplteamwork->get_instance()->id,
+            $teammate->id,
+            $response->processid
+        );
+        $this->assertNotFalse($process);
+        $this->assertEquals($teammate->id, $process->userid);
+        $this->assertEquals($submissionrecord->id, $process->submissionid);
+        $this->assertEquals(
+            $process,
+            \vpl_running_processes::get_by_submission_id(
+                $this->vplteamwork->get_instance()->id,
+                $teammate->id,
+                $submissionrecord->id
+            )
+        );
+        $this->assertFalse(\vpl_running_processes::get_by_submission_id(
+            $this->vplteamwork->get_instance()->id,
+            $submitter->id,
+            $submissionrecord->id
+        ));
+
+        $submission->retrieveresult($response->processid);
+        $this->assertEquals($response->processid, $submission->reactionprocess->id);
+
+        $this->setUser($submitter);
+        $submittersubmission = new testable_submission_ce($this->vplteamwork, $submissionrecord);
+        $submitterresponse = $submittersubmission->run(mod_vpl_submission_CE::TRUN);
+        $this->assertNotFalse(\vpl_running_processes::get_by_id(
+            $this->vplteamwork->get_instance()->id,
+            $submitter->id,
+            $submitterresponse->processid
+        ));
+
+        $this->setUser($teammate);
+        $submission->cancelprocess($response->processid);
+        $this->assertFalse(\vpl_running_processes::get_by_id(
+            $this->vplteamwork->get_instance()->id,
+            $teammate->id,
+            $response->processid
+        ));
+        $this->assertNotFalse(\vpl_running_processes::get_by_id(
+            $this->vplteamwork->get_instance()->id,
+            $submitter->id,
+            $submitterresponse->processid
+        ));
     }
 
     /**

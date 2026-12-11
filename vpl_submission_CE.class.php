@@ -800,9 +800,10 @@ class mod_vpl_submission_CE extends mod_vpl_submission {
      * @return object Response from the jail server with task information for the client.
      */
     public function jailreaction($action, $processinfo = false) {
+        global $USER;
         if ($processinfo === false) {
             $vplid = $this->vpl->get_instance()->id;
-            $userid = $this->get_instance()->userid;
+            $userid = $USER->id;
             $submissionid = $this->get_instance()->id;
             $processinfo = vpl_running_processes::get_by_submission_id($vplid, $userid, $submissionid);
         }
@@ -851,8 +852,8 @@ class mod_vpl_submission_CE extends mod_vpl_submission {
      * @return object Response from the jail server with task information for the client.
      */
     public function run($type, $options = []) {
-        // Stop current task if one.
         global $DB;
+        global $USER;
         // Allow multiple runs simultaneously only for question activities.
         if (! $this->vpl->is_vpl_question_mode()) {
             $this->cancelprocess();
@@ -906,7 +907,7 @@ class mod_vpl_submission_CE extends mod_vpl_submission {
         $response->VNCpassword = substr($jailresponse['executionticket'], 0, 8);
         $instance = $this->get_instance();
         $process = new stdClass();
-        $process->userid = $instance->userid;
+        $process->userid = $USER->id;
         $process->vpl = $instance->vpl; // The vplid.
         $process->adminticket = $jailresponse['adminticket'];
         $process->server = $jailserver;
@@ -969,8 +970,9 @@ class mod_vpl_submission_CE extends mod_vpl_submission {
      * @return stdClass Object with compilation, execution, evaluation, grade and nevaluations as attributes.
      */
     public function retrieveresult($processid) {
+        global $USER;
         $vplid = $this->vpl->get_instance()->id;
-        $processinfo = vpl_running_processes::get_by_id($vplid, $this->instance->userid, $processid);
+        $processinfo = vpl_running_processes::get_by_id($vplid, $USER->id, $processid);
         if ($processinfo == false) { // No process found.
             throw new moodle_exception('error:processnotfound', VPL);
         }
@@ -1014,8 +1016,9 @@ class mod_vpl_submission_CE extends mod_vpl_submission {
      * @param int $processid Process ID to cancel, -1 for the current process.
      */
     public function cancelprocess(int $processid = -1) {
+        global $USER;
         $vplid = $this->vpl->get_instance()->id;
-        $userid = $this->get_instance()->userid;
+        $userid = $USER->id;
         $submissionid = $this->get_instance()->id;
         if ($processid == -1) {
             $processinfo = vpl_running_processes::get_by_submission_id($vplid, $userid, $submissionid);

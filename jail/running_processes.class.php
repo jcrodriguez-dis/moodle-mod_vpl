@@ -100,8 +100,14 @@ class vpl_running_processes {
      */
     public static function get_by_submission_id(int $vplid, int $userid, int $submissionid) {
         global $DB;
-        $params = ['submissionid' => $submissionid, 'vpl' => $vplid, 'userid' => $userid];
-        return $DB->get_record(self::TABLE, $params);
+        $select = "(userid = :userid) AND (vpl = :vpl) AND (submissionid = :submissionid) AND (type <> 4)";
+        $params = ['vpl' => $vplid, 'userid' => $userid, 'submissionid' => $submissionid];
+        $res = $DB->get_records_select(self::TABLE, $select, $params, 'id DESC', '*', 0, 1);
+        if (empty($res)) {
+            return false;
+        } else {
+            return reset($res);
+        }
     }
 
 

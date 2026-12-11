@@ -205,11 +205,12 @@ final class edit_test extends \advanced_testcase {
      * The browser's language-server command starts a job with administrator limits.
      */
     public function test_directrun_accepts_client_command(): void {
-        global $DB, $USER;
+        global $DB;
         $this->resetAfterTest();
         $this->setAdminUser();
         $course = $this->getDataGenerator()->create_course();
         $instance = $this->getDataGenerator()->create_module('vpl', ['course' => $course->id]);
+        $processowner = $this->getDataGenerator()->create_user();
         $server = 'https://jail.example/secret';
         set_config('jail_servers', 'ls python ' . $server, 'mod_vpl');
         set_config('use_xmlrpc', 0, 'mod_vpl');
@@ -246,7 +247,7 @@ final class edit_test extends \advanced_testcase {
         testable_jailserver_manager::$client = $client;
         $vpl = new \mod_vpl($instance->cmid);
         $before = time();
-        $response = testable_edit::directrun($vpl, $USER->id, (object) [
+        $response = testable_edit::directrun($vpl, $processowner->id, (object) [
             'command' => '$python',
             'files' => ['main.py' => 'print(1)'],
         ]);
@@ -259,7 +260,7 @@ final class edit_test extends \advanced_testcase {
         $this->assertStringContainsString('/usr/local/bin/vpl/python_ls', $data->files->{'.vpl_directrun.sh'});
         $this->assertSame('execution-test/execute', $response->executionPath);
         $process = $DB->get_record('vpl_running_processes', ['id' => $response->processid], '*', MUST_EXIST);
-        $this->assertEquals($USER->id, $process->userid);
+        $this->assertEquals($processowner->id, $process->userid);
         $this->assertEquals($instance->id, $process->vpl);
         $this->assertEquals(\mod_vpl_submission_CE::TDIRECTRUN, $process->type);
         $this->assertSame('admin-test', $process->adminticket);

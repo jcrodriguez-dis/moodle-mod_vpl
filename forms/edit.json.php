@@ -123,7 +123,7 @@ try {
             $filestodelete = isset($actiondata->filestodelete) ? $actiondata->filestodelete : [];
             $result->success = mod_vpl_edit::update(
                 $vpl,
-                $userid,
+                $USER->id,
                 $actiondata->processid,
                 $files,
                 $filestodelete
@@ -166,11 +166,11 @@ try {
             if (! $instance->$action && ! $vpl->is_teacher()) {
                 throw new Exception(get_string('notavailable'));
             }
-            $result->response = mod_vpl_edit::execute($vpl, $userid, $action, $actiondata);
+            $result->response = mod_vpl_edit::execute($vpl, $USER->id, $action, $actiondata);
             break;
         case 'retrieve':
         case 'cancel':
-            $result->response = mod_vpl_edit::process_action($vpl, $userid, $action, $actiondata);
+            $result->response = mod_vpl_edit::process_action($vpl, $USER->id, $action, $actiondata);
             break;
         case 'getjails':
             if (! $cansubmit) {
@@ -183,7 +183,7 @@ try {
                 throw new Exception(get_string('notavailable'));
             }
             $actiondata->files = mod_vpl_edit::filesfromide($actiondata->files);
-            $result->response = mod_vpl_edit::directrun($vpl, $userid, $actiondata);
+            $result->response = mod_vpl_edit::directrun($vpl, $USER->id, $actiondata);
             break;
         default:
             throw new moodle_exception('invalidaction', 'error');

@@ -219,6 +219,28 @@ final class running_processes_test extends base_fixture {
     }
 
     /**
+     * Submission lookup returns the latest process owned by the requested user, excluding direct runs.
+     *
+     * @covers \vpl_running_processes::get_by_submission_id
+     */
+    public function test_get_by_submission_id(): void {
+        $vplid = $this->vpldefault->get_instance()->id;
+        $actual = \vpl_running_processes::get_by_submission_id(
+            $vplid,
+            $this->students[0]->id,
+            0
+        );
+        $this->check_record($this->evaluate, $actual);
+
+        $actual = \vpl_running_processes::get_by_submission_id(
+            $vplid,
+            $this->students[1]->id,
+            0
+        );
+        $this->check_record($this->otheruserrun, $actual);
+    }
+
+    /**
      * Method to test vpl_running_processes::delete
      *
      * @covers \vpl_running_processes::delete

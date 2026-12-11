@@ -272,7 +272,6 @@ class mod_vpl_edit {
      * @return Object with execution information
      */
     public static function execute($vpl, $userid, $action, $options = []) {
-        global $USER;
         $example = $vpl->is_example();
         $lastsub = $vpl->last_user_submission($userid);
         if (! $lastsub && ! $example && $action != 'test_evaluate') {
