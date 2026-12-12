@@ -27,6 +27,7 @@ namespace mod_vpl;
 
 use mod_vpl_webservice;
 use mod_vpl\webservice\manager;
+use mod_vpl\tests\testable_webservice;
 use Exception;
 
 defined('MOODLE_INTERNAL') || die();
@@ -87,7 +88,7 @@ final class webservice_test extends base_fixture {
     protected function setUp(): void {
         global $CFG, $DB;
         parent::setUp();
-        set_config('jail_servers', 'https://demojail.dis.ulpgc.es', 'mod_vpl');
+        set_config('jail_servers', "https://demojail.dis.ulpgc.es\n", 'mod_vpl');
         $this->setupinstances();
         $CFG->enablewebservices = true;
         $DB->insert_record('external_services', [
@@ -652,6 +653,7 @@ final class webservice_test extends base_fixture {
     public function test_vpl_webservice_evaluate(): void {
         global $CFG;
         require_once($CFG->dirroot . '/mod/vpl/externallib.php');
+        require_once($CFG->dirroot . '/mod/vpl/tests/classes/testable_webservice.php');
         if (! manager::service_is_available()) {
             $this->markTestSkipped('VPL web service not tested: Web service not available.');
         }
@@ -668,7 +670,7 @@ final class webservice_test extends base_fixture {
                 if ($this->vpldefault->is_submit_able()) {
                     try {
                         $this->internal_test_vpl_webservice_save($id, $files, $password);
-                        mod_vpl_webservice::evaluate($id, $password);
+                        testable_webservice::evaluate($id, $password);
                     } catch (\Throwable $e) {
                         throw new \Exception("Evaluation " . $e);
                     }
@@ -701,6 +703,7 @@ final class webservice_test extends base_fixture {
     public function test_vpl_webservice_evaluate_exceptions(): void {
         global $CFG;
         require_once($CFG->dirroot . '/mod/vpl/externallib.php');
+        require_once($CFG->dirroot . '/mod/vpl/tests/classes/testable_webservice.php');
         if (! manager::service_is_available()) {
             $this->markTestSkipped('VPL web service not tested: Web service not available.');
         }
@@ -716,7 +719,7 @@ final class webservice_test extends base_fixture {
         $instance->instance = $instance->id; // Adds attibute required for vpl_update_instance
         // No submission.
         try {
-            mod_vpl_webservice::evaluate($activity->get_course_module()->id, '');
+            testable_webservice::evaluate($activity->get_course_module()->id, '');
             $this->fail('Exception expected no submission');
         } catch (\Throwable $e) {
             $ok = $e;
@@ -729,7 +732,7 @@ final class webservice_test extends base_fixture {
         $changes = ['requirednet' => '1.1.1.1', 'evaluate' => 1];
         $this->change_activity($instance, $this->editingteachers[0], $this->students[0], $changes);
         try {
-            mod_vpl_webservice::evaluate($cid, '');
+            testable_webservice::evaluate($cid, '');
             $this->fail('Exception expected netrequired');
         } catch (\Throwable $e) {
             $ok = $e;
@@ -739,7 +742,7 @@ final class webservice_test extends base_fixture {
         $this->change_activity($instance, $this->editingteachers[0], $this->students[0], $changes);
         // The initial_checks if request come from IP in required IP/Network.
         try {
-            mod_vpl_webservice::evaluate($cid, 'bad password');
+            testable_webservice::evaluate($cid, 'bad password');
             $this->fail('Exception expected if bad password');
         } catch (\Throwable $e) {
             $ok = $e;
@@ -750,7 +753,7 @@ final class webservice_test extends base_fixture {
         set_coursemodule_visible($notvisible->get_course_module()->id, false);
         get_fast_modinfo($notvisible->get_course_module()->course, 0, true);
         try {
-            mod_vpl_webservice::evaluate($notvisible->get_course_module()->id, '');
+            testable_webservice::evaluate($notvisible->get_course_module()->id, '');
             $this->fail('Exception expected if not visible');
         } catch (\Throwable $e) {
             $ok = $e;
@@ -759,7 +762,7 @@ final class webservice_test extends base_fixture {
         $changes = ['evaluate' => 0, 'password' => ''];
         $this->change_activity($instance, $this->editingteachers[0], $this->students[0], $changes);
         try {
-            mod_vpl_webservice::evaluate($cid, '');
+            testable_webservice::evaluate($cid, '');
             $this->fail('Exception expected if not evaluable');
         } catch (\Throwable $e) {
             $ok = $e;
@@ -768,7 +771,7 @@ final class webservice_test extends base_fixture {
         $changes = ['evaluate' => 1, 'activity_mode' => 1];
         $this->change_activity($instance, $this->editingteachers[0], $this->students[0], $changes);
         try {
-            mod_vpl_webservice::evaluate($cid, '');
+            testable_webservice::evaluate($cid, '');
             $this->fail('Exception expected if example');
         } catch (\Throwable $e) {
             $ok = $e;
@@ -777,7 +780,7 @@ final class webservice_test extends base_fixture {
         $changes = ['duedate' => 1, 'activity_mode' => 0];
         $this->change_activity($instance, $this->editingteachers[0], $this->students[0], $changes);
         try {
-            mod_vpl_webservice::evaluate($cid, '');
+            testable_webservice::evaluate($cid, '');
             $this->fail('Exception expected if closed');
         } catch (\Throwable $e) {
             $ok = $e;
@@ -785,15 +788,15 @@ final class webservice_test extends base_fixture {
         $this->assertIsObject($ok);
         $this->setUser($this->editingteachers[0]);
         mod_vpl_webservice::save($notvisible->get_course_module()->id, $files, '');
-        mod_vpl_webservice::evaluate($notvisible->get_course_module()->id, '');
+        testable_webservice::evaluate($notvisible->get_course_module()->id, '');
         mod_vpl_webservice::save($activity->get_course_module()->id, $files, '');
         $changes = ['duedate' => 0, 'evaluate' => 0];
         $this->change_activity($instance, $this->editingteachers[0], $this->editingteachers[0], $changes);
-        mod_vpl_webservice::evaluate($activity->get_course_module()->id, '');
+        testable_webservice::evaluate($activity->get_course_module()->id, '');
         $changes = ['duedate' => 1, 'evaluate' => 1];
         $this->change_activity($instance, $this->editingteachers[0], $this->editingteachers[0], $changes);
         mod_vpl_webservice::save($activity->get_course_module()->id, $files, '');
-        mod_vpl_webservice::evaluate($activity->get_course_module()->id, '');
+        testable_webservice::evaluate($activity->get_course_module()->id, '');
     }
 
     /**
@@ -802,6 +805,7 @@ final class webservice_test extends base_fixture {
     public function test_vpl_webservice_get_result(): void {
         global $CFG;
         require_once($CFG->dirroot . '/mod/vpl/externallib.php');
+        require_once($CFG->dirroot . '/mod/vpl/tests/classes/testable_webservice.php');
         if (! manager::service_is_available()) {
             $this->markTestSkipped('VPL web service not tested: Web service not available.');
         }
@@ -816,9 +820,8 @@ final class webservice_test extends base_fixture {
             if ($this->vpldefault->is_submit_able()) {
                 try {
                     $this->internal_test_vpl_webservice_save($id, $files, $password);
-                    mod_vpl_webservice::evaluate($id, $password);
-                    sleep(2);
-                    mod_vpl_webservice::get_result($id, $password);
+                    testable_webservice::evaluate($id, $password);
+                    testable_webservice::get_result($id, $password);
                 } catch (\Throwable $e) {
                     throw new \Exception("Evaluation " . $e);
                 }
@@ -834,6 +837,7 @@ final class webservice_test extends base_fixture {
     public function test_vpl_webservice_get_result_exceptions(): void {
         global $CFG;
         require_once($CFG->dirroot . '/mod/vpl/externallib.php');
+        require_once($CFG->dirroot . '/mod/vpl/tests/classes/testable_webservice.php');
         if (! manager::service_is_available()) {
             $this->markTestSkipped('VPL web service not tested: Web service not available.');
         }
@@ -849,7 +853,7 @@ final class webservice_test extends base_fixture {
         $instance->instance = $instance->id; // Adds attibute required for vpl_update_instance
         // No submission.
         try {
-            mod_vpl_webservice::get_result($activity->get_course_module()->id, '');
+            testable_webservice::get_result($activity->get_course_module()->id, '');
             $this->fail('Exception expected no submission');
         } catch (\Throwable $e) {
             $ok = $e;
@@ -862,7 +866,7 @@ final class webservice_test extends base_fixture {
         $changes = ['requirednet' => '1.1.1.1', 'evaluate' => 1];
         $this->change_activity($instance, $this->editingteachers[0], $this->students[0], $changes);
         try {
-            mod_vpl_webservice::get_result($cid, '');
+            testable_webservice::get_result($cid, '');
             $this->fail('Exception expected netrequired');
         } catch (\Throwable $e) {
             $ok = $e;
@@ -872,7 +876,7 @@ final class webservice_test extends base_fixture {
         $this->change_activity($instance, $this->editingteachers[0], $this->students[0], $changes);
         // The initial_checks if request come from IP in required IP/Network.
         try {
-            mod_vpl_webservice::get_result($cid, 'bad password');
+            testable_webservice::get_result($cid, 'bad password');
             $this->fail('Exception expected if bad password');
         } catch (\Throwable $e) {
             $ok = $e;
@@ -883,7 +887,7 @@ final class webservice_test extends base_fixture {
         set_coursemodule_visible($notvisible->get_course_module()->id, false);
         get_fast_modinfo($notvisible->get_course_module()->course, 0, true);
         try {
-            mod_vpl_webservice::get_result($notvisible->get_course_module()->id, '');
+            testable_webservice::get_result($notvisible->get_course_module()->id, '');
             $this->fail('Exception expected if not visible');
         } catch (\Throwable $e) {
             $ok = $e;
@@ -892,7 +896,7 @@ final class webservice_test extends base_fixture {
         $changes = ['evaluate' => 0, 'password' => ''];
         $this->change_activity($instance, $this->editingteachers[0], $this->students[0], $changes);
         try {
-            mod_vpl_webservice::get_result($cid, '');
+            testable_webservice::get_result($cid, '');
             $this->fail('Exception expected if not evaluable');
         } catch (\Throwable $e) {
             $ok = $e;
@@ -901,7 +905,7 @@ final class webservice_test extends base_fixture {
         $changes = ['evaluate' => 1, 'activity_mode' => 1];
         $this->change_activity($instance, $this->editingteachers[0], $this->students[0], $changes);
         try {
-            mod_vpl_webservice::get_result($cid, '');
+            testable_webservice::get_result($cid, '');
             $this->fail('Exception expected if example');
         } catch (\Throwable $e) {
             $ok = $e;
@@ -910,7 +914,7 @@ final class webservice_test extends base_fixture {
         $changes = ['duedate' => 1, 'activity_mode' => 0];
         $this->change_activity($instance, $this->editingteachers[0], $this->students[0], $changes);
         try {
-            mod_vpl_webservice::get_result($cid, '');
+            testable_webservice::get_result($cid, '');
             $this->fail('Exception expected if closed');
         } catch (\Throwable $e) {
             $ok = $e;
@@ -918,17 +922,17 @@ final class webservice_test extends base_fixture {
         $this->assertIsObject($ok);
         $this->setUser($this->editingteachers[0]);
         mod_vpl_webservice::save($notvisible->get_course_module()->id, $files, '');
-        mod_vpl_webservice::evaluate($notvisible->get_course_module()->id, '');
-        mod_vpl_webservice::get_result($notvisible->get_course_module()->id, '');
+        testable_webservice::evaluate($notvisible->get_course_module()->id, '');
+        testable_webservice::get_result($notvisible->get_course_module()->id, '');
         mod_vpl_webservice::save($activity->get_course_module()->id, $files, '');
         $changes = ['duedate' => 0, 'evaluate' => 0];
         $this->change_activity($instance, $this->editingteachers[0], $this->editingteachers[0], $changes);
-        mod_vpl_webservice::evaluate($activity->get_course_module()->id, '');
-        mod_vpl_webservice::get_result($activity->get_course_module()->id, '');
+        testable_webservice::evaluate($activity->get_course_module()->id, '');
+        testable_webservice::get_result($activity->get_course_module()->id, '');
         $changes = ['duedate' => 1, 'evaluate' => 1];
         $this->change_activity($instance, $this->editingteachers[0], $this->editingteachers[0], $changes);
         mod_vpl_webservice::save($activity->get_course_module()->id, $files, '');
-        mod_vpl_webservice::evaluate($activity->get_course_module()->id, '');
-        mod_vpl_webservice::get_result($activity->get_course_module()->id, '');
+        testable_webservice::evaluate($activity->get_course_module()->id, '');
+        testable_webservice::get_result($activity->get_course_module()->id, '');
     }
 }

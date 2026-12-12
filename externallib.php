@@ -42,6 +42,15 @@ require_once(__DIR__ . '/vpl_submission.class.php');
  */
 class mod_vpl_webservice extends external_api {
     /**
+     * Get the editor service implementation.
+     *
+     * @return string Editor service implementation.
+     */
+    protected static function get_edit_class(): string {
+        return mod_vpl_edit::class;
+    }
+
+    /**
      * Rewrite a text by replacing pluginfile.php/... by tokenpluginfile.php/<token>/...,
      * so that these files are readable from an external source.
      * @param string $text
@@ -418,7 +427,8 @@ class mod_vpl_webservice extends external_api {
             }
         }
 
-        $res = mod_vpl_edit::execute($vpl, $userid, 'evaluate');
+        $editclass = static::get_edit_class();
+        $res = $editclass::execute($vpl, $userid, 'evaluate');
         $monitorurl = 'ws://' . $res->server . ':' . $res->port . '/' . $res->monitorPath;
         $smonitorurl = 'wss://' . $res->server . ':' . $res->securePort . '/' . $res->monitorPath;
         return [ 'monitorURL' => $monitorurl, 'smonitorURL' => $smonitorurl  ];
@@ -495,7 +505,8 @@ if the websocket client send something to the server then the evaluation is stop
                 throw new Exception(get_string('notavailable'));
             }
         }
-        $compilationexecution = mod_vpl_edit::retrieve_result($vpl, $userid);
+        $editclass = static::get_edit_class();
+        $compilationexecution = $editclass::retrieve_result($vpl, $userid);
         $ret = [
             'compilation' => '',
             'evaluation' => '',

@@ -219,6 +219,76 @@ class behat_mod_vpl extends behat_base {
             })()";
         return $script;
     }
+
+    /**
+     * Track completion of a VPL file import and its delayed file list refresh.
+     */
+    protected function prepare_vpl_file_drop(): void {
+        $this->getSession()->executeScript("(function() {
+            var state = window.__vplBehatFileDrop = {
+                ready: false,
+                started: false,
+                complete: false,
+                blocked: false,
+                restore: null
+            };
+            require(['mod_vpl/vplui'], function(module) {
+                var VPLUI = module.VPLUI || module;
+                var readSelectedFiles = VPLUI.readSelectedFiles;
+                state.restore = function() {
+                    VPLUI.readSelectedFiles = readSelectedFiles;
+                    state.restore = null;
+                };
+                VPLUI.readSelectedFiles = function(files, save, end) {
+                    state.started = true;
+                    return readSelectedFiles.call(VPLUI, files, save, function() {
+                        if (end) {
+                            end();
+                        }
+                        state.restore();
+                        window.VPLUtil.afterAll('vplBehatFileDrop', function() {
+                            state.complete = true;
+                        });
+                    });
+                };
+                state.ready = true;
+            });
+        })()");
+        $ready = $this->getSession()->wait(
+            self::get_extended_timeout() * 1000,
+            "window.__vplBehatFileDrop && window.__vplBehatFileDrop.ready"
+        );
+        if (!$ready) {
+            throw new ExpectationException(
+                'The VPL editor did not become ready to observe a file drop.',
+                $this->getSession()
+            );
+        }
+    }
+
+    /**
+     * Wait until the VPL has finished importing dropped files.
+     *
+     * @param string $description Description of the dropped files for the failure message.
+     */
+    protected function wait_for_vpl_file_drop(string $description): void {
+        $session = $this->getSession();
+        $complete = $session->wait(
+            self::get_extended_timeout() * 1000,
+            "(function() {
+                var state = window.__vplBehatFileDrop;
+                return state && (state.blocked || state.complete) &&
+                    document.querySelector('.vpl_ide_progressbar') === null;
+            })()"
+        );
+        if (!$complete) {
+            throw new ExpectationException(
+                "The VPL editor did not finish importing '$description'.",
+                $session
+            );
+        }
+    }
+
     /**
      * Drop a file that content text
      *
@@ -236,6 +306,7 @@ class behat_mod_vpl extends behat_base {
         $contents = str_replace("\\n", "\n", $contents);
         $scriptfile = $this->generate_drop_file($filename, $contents, 'file');
         $encodedselector = json_encode($selector, JSON_THROW_ON_ERROR);
+        $this->prepare_vpl_file_drop();
         $script = "(function() {
             var file;
             $scriptfile;
@@ -248,10 +319,20 @@ class behat_mod_vpl extends behat_base {
                 });
             dropEvent.dataTransfer = datat;
             var element = document.querySelector($encodedselector);
-            element.dispatchEvent(dropEvent);
+            if (!element.dispatchEvent(dropEvent)) {
+                setTimeout(function() {
+                    var state = window.__vplBehatFileDrop;
+                    if (!state.started) {
+                        state.blocked = true;
+                        if (state.restore) {
+                            state.restore();
+                        }
+                    }
+                }, 100);
+            }
         })()";
         $this->getSession()->evaluateScript($script);
-        $this->wait_for_vpl_editor('true', "The VPL editor did not finish importing '$filename'.");
+        $this->wait_for_vpl_file_drop($filename);
     }
 
     /**
@@ -294,6 +375,7 @@ class behat_mod_vpl extends behat_base {
             }
         ";
         $encodedselector = json_encode($selector, JSON_THROW_ON_ERROR);
+        $this->prepare_vpl_file_drop();
         $script .= "var dropEvent = new Event('drop',
                 {
                     bubbles: true,
@@ -301,9 +383,19 @@ class behat_mod_vpl extends behat_base {
                 });
             dropEvent.dataTransfer = datat;
             var element = document.querySelector($encodedselector);
-            element.dispatchEvent(dropEvent);
+            if (!element.dispatchEvent(dropEvent)) {
+                setTimeout(function() {
+                    var state = window.__vplBehatFileDrop;
+                    if (!state.started) {
+                        state.blocked = true;
+                        if (state.restore) {
+                            state.restore();
+                        }
+                    }
+                }, 100);
+            }
         })()";
         $this->getSession()->evaluateScript($script);
-        $this->wait_for_vpl_editor('true', "The VPL editor did not finish importing '$filenames'.");
+        $this->wait_for_vpl_file_drop($filenames);
     }
 }
