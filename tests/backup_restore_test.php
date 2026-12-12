@@ -31,6 +31,8 @@ require_once($CFG->dirroot . '/course/lib.php');
 require_once($CFG->dirroot . '/mod/vpl/vpl.class.php');
 require_once($CFG->dirroot . '/backup/util/includes/backup_includes.php');
 require_once($CFG->dirroot . '/backup/util/includes/restore_includes.php');
+require_once($CFG->dirroot . '/backup/moodle2/backup_stepslib.php');
+require_once($CFG->dirroot . '/backup/moodle2/restore_stepslib.php');
 require_once($CFG->dirroot . '/mod/vpl/backup/moodle2/backup_vpl_stepslib.php');
 require_once($CFG->dirroot . '/mod/vpl/backup/moodle2/restore_vpl_stepslib.php');
 require_once($CFG->dirroot . '/mod/vpl/tests/classes/testable_restore_vpl_activity_structure_step.php');
