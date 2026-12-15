@@ -83,6 +83,10 @@ final class backup_restore_test extends \advanced_testcase {
      * @param array $keep Execution files to retain when running.
      */
     public function test_backup_restore_file_groups(array $required, array $execution, array $keep): void {
+        // Some Moodle branches (e.g. 3.9, 3.11, 4.2) use a '[\x-\x8...]' pattern in core xml_writer that newer PCRE2 rejects.
+        if (@preg_match('/[\x-\x8]/', '') === false) {
+            $this->markTestSkipped('Core backup xml_writer regex is incompatible with this PCRE version (fixed in newer Moodle).');
+        }
         $this->resetAfterTest();
         $this->setAdminUser();
         $course = $this->getDataGenerator()->create_course();
