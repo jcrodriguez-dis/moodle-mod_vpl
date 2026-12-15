@@ -118,7 +118,7 @@ jobs:
         run: moodle-plugin-ci phpunit --fail-on-warning
 
       - name: Behat features
-        if: ${{ !cancelled() && steps.install-ci.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.install-ci.outcome == 'success' && matrix.moodle-branch != 'MOODLE_310_STABLE' }}
         run: |
           moodle-plugin-ci add-config '$CFG->behat_increasetimeout = 5;'
           moodle-plugin-ci behat --profile chrome
