@@ -17,23 +17,10 @@ Feature: In an VPL activity, editing teacher change options of execution
       | user | course | role |
       | teacher1 | C1 | editingteacher |
       | student1 | C1 | student |
-    And I log in as "teacher1"
-    And I am on "Course 1" course homepage with editing mode on
-    And I add a "Virtual programming lab" to section "1" and I fill the form with:
-      | id_name | VPL activity name |
-      | id_shortdescription | VPL activity short description |
-      | id_introeditor | No description |
-      | id_duedate_enabled | "" |
-      | id_maxfiles | 33 |
-      | id_grade_modgrade_type | None |
-    And I add a "Virtual programming lab" to section "1" and I fill the form with:
-      | id_name | VPL base activity |
-      | id_shortdescription | VPL activity short description |
-      | id_introeditor | No description |
-      | id_duedate_enabled | "" |
-      | id_maxfiles | 100 |
-      | id_grade_modgrade_type | None |
-    And I log out
+    And the following "activities" exist:
+      | activity | name              | shortdescription               | intro          | duedate | maxfiles | grade | course | section |
+      | vpl      | VPL activity name | VPL activity short description | No description | 0       | 33       | 0     | C1     | 1       |
+      | vpl      | VPL base activity | VPL activity short description | No description | 0       | 100      | 0     | C1     | 1       |
 
   Scenario: A teacher sees the execution options default values
     Given I log in as "teacher1"

@@ -15,12 +15,9 @@ Feature: In a VPL activity feature Local execution servers
     And the following "course enrolments" exist:
       | user | course | role |
       | teacher1 | C1 | editingteacher |
-    And I log in as "teacher1"
-    And I am on "Course 1" course homepage with editing mode on
-    And I add a "Virtual programming lab" to section "1" and I fill the form with:
-      | id_name | VPL activity testing |
-      | id_introeditor | No description |
-    And I log out
+    And the following "activities" exist:
+      | activity | name                 | intro          | course | section |
+      | vpl      | VPL activity testing | No description | C1     | 1       |
 
   Scenario: A teacher set and see URLs in Local execution servers
     Given I log in as "teacher1"

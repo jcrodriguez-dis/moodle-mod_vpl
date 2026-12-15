@@ -28,6 +28,7 @@
 require_once(__DIR__ . '/../../../../lib/behat/behat_base.php');
 require_once(__DIR__ . '/../../../../lib/behat/core_behat_file_helper.php');
 
+use Behat\Gherkin\Node\TableNode;
 use Behat\Mink\Exception\ExpectationException;
 
 /**
@@ -40,6 +41,24 @@ use Behat\Mink\Exception\ExpectationException;
  */
 class behat_mod_vpl extends behat_base {
     use core_behat_file_helper;
+
+    /**
+     * Create a VPL activity through the course activity chooser.
+     *
+     * @Given /^I add a VPL activity to course "([^"]+)" section "(\d+)" and fill the form with:$/
+     * @param string $course Course full name.
+     * @param string $section Section number.
+     * @param TableNode $data Form fields and values.
+     */
+    public function i_add_a_vpl_activity_to_course_section(string $course, string $section, TableNode $data): void {
+        $activity = get_string('pluginname', 'mod_vpl');
+        $context = behat_context_helper::get('behat_course');
+        if (method_exists($context, 'i_add_to_course_section_and_i_fill_the_form_with')) {
+            $this->execute('behat_course::i_add_to_course_section_and_i_fill_the_form_with', [$activity, $course, $section, $data]);
+        } else {
+            $this->execute('behat_course::i_add_to_section_and_i_fill_the_form_with', [$activity, $section, $data]);
+        }
+    }
 
     /**
      * Open a VPL administration page for the current activity.
@@ -128,7 +147,7 @@ class behat_mod_vpl extends behat_base {
         $uploadlabel = get_string('upload', 'repository');
         foreach ($this->getSession()->getPage()->findAll('css', 'button, input[type="submit"]') as $button) {
             $label = $button->getText() ?: $button->getAttribute('value');
-            if ($button->isVisible() && trim($label) === $uploadlabel) {
+            if ($label !== null && $button->isVisible() && trim($label) === $uploadlabel) {
                 $uploadbutton = $button;
             }
         }

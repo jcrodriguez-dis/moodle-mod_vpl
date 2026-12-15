@@ -1,4 +1,4 @@
-@mod @mod_vpl @mod_vpl_edit_setting
+@mod @mod_vpl @mod_vpl_edit_setting @javascript
 Feature: Create and change VPL activity settings
   In order to modify activity behaviour
   As an editing teacher
@@ -22,10 +22,10 @@ Feature: Create and change VPL activity settings
 
     And I log in as "teacher1"
     And I am on "Course 1" course homepage with editing mode on
-    And I add a "Virtual programming lab" to section "1" and I fill the form with:
+    And I add a VPL activity to course "Course 1" section "1" and fill the form with:
       | id_name | VPL activity default |
       | id_introeditor | No description |
-    And I add a "Virtual programming lab" to section "1" and I fill the form with:
+    And I add a VPL activity to course "Course 1" section "1" and fill the form with:
       | id_name | VPL activity full setting |
       | id_shortdescription | VPL activity short description |
       | id_introeditor | Full description |

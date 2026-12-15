@@ -13,5 +13,8 @@ Public License version 3 (see http://www.gnu.org/licenses/gpl.txt for details)
 
 This software is provided "AS IS" without a warranty of any kind.
 
+This legacy backport targets Moodle 3.9 through 4.4 and requires PHP 7.4 or newer.
+Use a PHP version supported by your Moodle release.
+
 For more details about VPL, visit the [VPL home page](http://vpl.dis.ulpgc.es) or
 the [VPL plugin page at Moodle](http://www.moodle.org/plugins/mod_vpl).

@@ -35,7 +35,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {php: '7.2', moodle-branch: 'MOODLE_39_STABLE', database: mariadb, plugin-ci: '^3'}
+          - {php: '7.4', moodle-branch: 'MOODLE_39_STABLE', database: mariadb, plugin-ci: '^4'}
           - {php: '7.4', moodle-branch: 'MOODLE_39_STABLE', database: pgsql, plugin-ci: '^4'}
           - {php: '7.4', moodle-branch: 'MOODLE_310_STABLE', database: mariadb, plugin-ci: '^4'}
           - {php: '8.0', moodle-branch: 'MOODLE_311_STABLE', database: pgsql, plugin-ci: '^4'}

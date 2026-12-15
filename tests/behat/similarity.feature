@@ -22,7 +22,7 @@ Feature: In a VPL activity, similarity feature
     | student3 | C1 | student |
     And I log in as "teacher1"
     And I am on "Course 1" course homepage with editing mode on
-    And I add a "Virtual programming lab" to section "1" and I fill the form with:
+    And I add a VPL activity to course "Course 1" section "1" and fill the form with:
     | id_name | VPL activity testing |
     | id_introeditor | No description |
     | id_maxfiles | 8 |
