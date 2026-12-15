@@ -51,13 +51,31 @@ class behat_mod_vpl extends behat_base {
      * @param TableNode $data Form fields and values.
      */
     public function i_add_a_vpl_activity_to_course_section(string $course, string $section, TableNode $data): void {
-        $activity = get_string('pluginname', 'mod_vpl');
         $context = behat_context_helper::get('behat_course');
         if (method_exists($context, 'i_add_to_course_section_and_i_fill_the_form_with')) {
-            $this->execute('behat_course::i_add_to_course_section_and_i_fill_the_form_with', [$activity, $course, $section, $data]);
+            $this->execute('behat_course::i_add_to_course_section_and_i_fill_the_form_with', ['vpl', $course, $section, $data]);
         } else {
+            $activity = get_string('pluginname', 'mod_vpl');
             $this->execute('behat_course::i_add_to_section_and_i_fill_the_form_with', [$activity, $section, $data]);
         }
+    }
+
+    /**
+     * Open the settings form for the VPL activity currently being viewed.
+     *
+     * @Given /^I open the VPL activity settings$/
+     */
+    public function i_open_the_vpl_activity_settings(): void {
+        global $CFG;
+
+        $query = [];
+        parse_str((string) parse_url($this->getSession()->getCurrentUrl(), PHP_URL_QUERY), $query);
+        if (empty($query['id'])) {
+            throw new ExpectationException('The current page is not a VPL activity page.', $this->getSession());
+        }
+        $this->getSession()->visit(
+            $CFG->wwwroot . '/course/modedit.php?update=' . rawurlencode($query['id'])
+        );
     }
 
     /**

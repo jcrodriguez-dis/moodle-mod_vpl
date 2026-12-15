@@ -163,7 +163,7 @@ Feature: Create and change VPL activity settings
     Given I log in as "teacher1"
     And I am on "Course 1" course homepage
     And I click on "VPL activity full setting" "link" in the "region-main" "region"
-    And I navigate to "Edit settings" in current page administration
+    And I open the VPL activity settings
     And I expand all fieldsets
     And I set the following fields to these values:
       | id_name | VPL activity changed setting |
