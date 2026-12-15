@@ -53,7 +53,7 @@ class vplevaluator_base {
      * Cache for help content.
      * @var string|null
      */
-    private ?string $helpcache = null;
+    private $helpcache = null;
 
     /**
      * Constructor.

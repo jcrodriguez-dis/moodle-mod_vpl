@@ -23,12 +23,6 @@
  * @author Juan Carlos Rodríguez-del-Pino <jcrodriguez@dis.ulpgc.es>
  */
 
-use core_external\external_function_parameters;
-use core_external\external_multiple_structure;
-use core_external\external_single_structure;
-use core_external\external_value;
-use core_external\external_api;
-
 defined('MOODLE_INTERNAL') || die();
 
 require_once(__DIR__ . '/../../lib/externallib.php');

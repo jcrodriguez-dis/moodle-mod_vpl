@@ -28,6 +28,8 @@ defined('MOODLE_INTERNAL') || die();
 
 global $CFG;
 require_once($CFG->dirroot . '/mod/vpl/externallib.php');
+require_once($CFG->dirroot . '/mod/vpl/tests/classes/testable_edit.php');
+require_once($CFG->dirroot . '/mod/vpl/tests/classes/testable_webservice_edit.php');
 
 /**
  * Exercise webservice validation without contacting an execution server.

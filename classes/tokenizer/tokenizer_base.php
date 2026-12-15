@@ -24,6 +24,34 @@
  */
 namespace mod_vpl\tokenizer;
 
+// @codeCoverageIgnoreStart
+if (!function_exists(__NAMESPACE__ . '\str_starts_with')) {
+    /**
+     * Check if a string starts with a given substring.
+     *
+     * @param string $haystack The string to search in.
+     * @param string $needle The substring to search for at the start of $haystack.
+     * @return bool True if $haystack starts with $needle, false otherwise.
+     */
+    function str_starts_with($haystack, $needle) {
+        return (string)$needle !== '' && strncmp($haystack, $needle, strlen($needle)) === 0;
+    }
+}
+
+if (!function_exists(__NAMESPACE__ . '\str_ends_with')) {
+    /**
+     * Check if a string ends with a given substring.
+     *
+     * @param string $haystack The string to search in.
+     * @param string $needle The substring to search for at the end of $haystack.
+     * @return bool True if $haystack ends with $needle, false otherwise.
+     */
+    function str_ends_with($haystack, $needle) {
+        return $needle !== '' && substr($haystack, -strlen($needle)) === (string)$needle;
+    }
+}
+// @codeCoverageIgnoreEnd
+
 /**
  * This class was not designed to be used as a real tokenizer,
  * but it has many useful tools used by tokenizers.
@@ -33,24 +61,24 @@ class tokenizer_base {
      * @var array $states List of states for current tokenizer
      * This is used to store the rules for each state.
      */
-    protected array $states;
+    protected $states;
 
     /**
      * @var array $matchmappings List of matching maps for each state
      * This is used to map the tokens to the states.
      */
-    protected array $matchmappings;
+    protected $matchmappings;
 
     /**
      * @var array $regexprs List of regular expressions for each state
      * This is used to match the tokens in the source code.
      */
-    protected array $regexprs;
+    protected $regexprs;
 
     /**
      * @var array $tokens List of tokens for current tokenizer
      */
-    protected array $tokens;
+    protected $tokens;
 
     /**
      * Constructor for tokenizer_base

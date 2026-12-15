@@ -27,6 +27,7 @@ namespace mod_vpl;
 defined('MOODLE_INTERNAL') || die();
 
 global $CFG;
+require_once($CFG->dirroot . '/mod/vpl/tests/classes/testable_tokenizer_base.php');
 
 use mod_vpl\tokenizer\token;
 use mod_vpl\util\assertf;
@@ -44,7 +45,7 @@ class tokenizer_base_fixture extends \advanced_testcase {
      * - value => expected result.
      * @var array
      */
-    protected static array $testcasesrcg;
+    protected static $testcasesrcg;
 
     /**
      * Test cases for tokenizer_base::check_type
@@ -53,7 +54,7 @@ class tokenizer_base_fixture extends \advanced_testcase {
      * - value => [ true => [ list_of_valid_values ], false => [ list_of_invalid_values ] ]
      * @var array
      */
-    protected static array $testcasesckt;
+    protected static $testcasesckt;
 
     /**
      * Test cases for tokenizer_base::check_token
@@ -62,7 +63,7 @@ class tokenizer_base_fixture extends \advanced_testcase {
      * - value => list of input tokens to test
      * @var array
      */
-    protected static array $testcasesctk;
+    protected static $testcasesctk;
 
     /**
      * Test cases for tokenizer_base::check_token
@@ -71,13 +72,13 @@ class tokenizer_base_fixture extends \advanced_testcase {
      * - value    => [ input => [ types, value, and regex to test ], output => expected value to get ]
      * @var array
      */
-    protected static array $testcasesgat;
+    protected static $testcasesgat;
 
     /**
      * State to use to test tokenizer_base::contains_rule
      * @var array
      */
-    protected static array $statetosearchrules;
+    protected static $statetosearchrules;
 
     /**
      * Available tokens to use to test tokenizer::check_token

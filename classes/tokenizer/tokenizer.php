@@ -27,34 +27,6 @@ namespace mod_vpl\tokenizer;
 use mod_vpl\util\assertf;
 use mod_vpl\tokenizer\tokenizer_base;
 
-// @codeCoverageIgnoreStart
-if (!function_exists('str_starts_with')) {
-    /**
-     * Check if a string starts with a given substring.
-     *
-     * @param string $haystack The string to search in.
-     * @param string $needle The substring to search for at the start of $haystack.
-     * @return bool True if $haystack starts with $needle, false otherwise.
-     */
-    function str_starts_with($haystack, $needle) {
-        return (string)$needle !== '' && strncmp($haystack, $needle, strlen($needle)) === 0;
-    }
-}
-
-if (!function_exists('str_ends_with')) {
-    /**
-     * Check if a string ends with a given substring.
-     *
-     * @param string $haystack The string to search in.
-     * @param string $needle The substring to search for at the end of $haystack.
-     * @return bool True if $haystack ends with $needle, false otherwise.
-     */
-    function str_ends_with($haystack, $needle) {
-        return $needle !== '' && substr($haystack, -strlen($needle)) === (string)$needle;
-    }
-}
-// @codeCoverageIgnoreEnd
-
 /**
  * Adjust this flag in order to avoid showing error messages
  * which are not catched as exceptions. On production, this
@@ -74,39 +46,39 @@ class tokenizer extends tokenizer_base {
      * @var string $name Name of the tokenizer.
      * This is used to identify the tokenizer and to load the rules from the JSON file.
      */
-    protected string $name = 'default';
+    protected $name = 'default';
 
     /**
      * @var array $extension List of extensions for current tokenizer.
      */
-    protected array $extension = ['no-ext'];
+    protected $extension = ['no-ext'];
 
     /**
      * @var bool $checkrules true to check rules defined in the JSON file
      */
-    protected bool $checkrules = true;
+    protected $checkrules = true;
 
     /**
      * @var array $inheritrules List of inherited rules from other tokenizers.
      */
-    protected string $inheritrules;
+    protected $inheritrules;
 
     /**
      * @var bool $setcheckrules true to set checkrules=true and false to define it based on $rulefilename
      * This is used to avoid setting checkrules if it is already defined in the JSON file.
      */
-    protected bool $setcheckrules;
+    protected $setcheckrules;
 
     /**
      * @var array $rawoverridetokens Raw override tokens defined in the JSON file.
      */
-    protected array $rawoverridetokens = [];
+    protected $rawoverridetokens = [];
 
     /**
      * @var int $maxtokencount Maximum number of tokens in a line that tokenizer allow
      * before performance gets worse
      */
-    protected int $maxtokencount = 20000;
+    protected $maxtokencount = 20000;
 
     /**
      * @var array TOKENTYPES Available data types for token's options,
@@ -151,7 +123,7 @@ class tokenizer extends tokenizer_base {
      * For more information about the meaning of some names, see
      * https://macromates.com/manual/en/language_grammars at Naming Conventions section
      */
-    protected array $availabletokens = [
+    protected $availabletokens = [
         "comment" => null,
         "comment.line" => null,
         "comment.line.double-slash" => null,
@@ -302,7 +274,9 @@ class tokenizer extends tokenizer_base {
         // Ignore options starting with vpl_doc_ as documentation.
         $restoptions = array_filter(
             get_object_vars($jsonobj),
-            fn($key) => !str_starts_with($key, 'vpl_doc_'),
+            function ($key) {
+                return !str_starts_with($key, 'vpl_doc_');
+            },
             ARRAY_FILTER_USE_KEY
         );
         $areinvalidoptions = count($restoptions) != 0;

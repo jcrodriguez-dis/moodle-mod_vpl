@@ -381,7 +381,9 @@ class mod_vpl_submission {
      * @return true if removed and false if not
      */
     public function remove_grade() {
-        return $this->with_lock(fn() => $this->remove_grade_locked());
+        return $this->with_lock(function () {
+            return $this->remove_grade_locked();
+        });
     }
 
     /**
@@ -526,7 +528,9 @@ class mod_vpl_submission {
      * @return bool true if set and false if not
      */
     public function set_grade($info, $automatic = false) {
-        return $this->with_lock(fn() => $this->set_grade_locked($info, $automatic));
+        return $this->with_lock(function () use ($info, $automatic) {
+            return $this->set_grade_locked($info, $automatic);
+        });
     }
 
     /**

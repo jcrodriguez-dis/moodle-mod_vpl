@@ -88,7 +88,7 @@ final class tokenizer_html_test extends \advanced_testcase {
         $this->assertIsArray($tokens, 'Tokens should be an array');
         $this->assertNotEmpty($tokens, 'No tokens generated for HTML');
 
-        $tokentypes = array_unique(array_map(fn($t) => $t->type, $tokens));
+        $tokentypes = array_unique(array_map(function ($t) { return $t->type; }, $tokens));
         $expectedtypes = [token_type::RESERVED, token_type::IDENTIFIER, token_type::LITERAL];
         $found = false;
         foreach ($expectedtypes as $expected) {
@@ -115,7 +115,7 @@ final class tokenizer_html_test extends \advanced_testcase {
         $tokens = $htmltokenizer->parse($html, false);
         $this->assertNotEmpty($tokens, 'HTML tokenizer should parse basic tags');
 
-        $tokenvalues = array_map(fn($t) => $t->value, $tokens);
+        $tokenvalues = array_map(function ($t) { return $t->value; }, $tokens);
         $tokentypes = [];
         foreach ($tokens as $t) {
             $tokentypes[$t->value] = $t->type;
@@ -143,7 +143,7 @@ final class tokenizer_html_test extends \advanced_testcase {
 
         $html = '<!-- comment --><p>visible</p>';
         $tokens = $htmltokenizer->parse($html, false);
-        $tokenvalues = array_map(fn($t) => $t->value, $tokens);
+        $tokenvalues = array_map(function ($t) { return $t->value; }, $tokens);
 
         $this->assertContains('p', $tokenvalues, 'Should parse tag after comment');
         $this->assertContains('visible', $tokenvalues, 'Should parse content after comment');
@@ -195,7 +195,7 @@ final class tokenizer_html_test extends \advanced_testcase {
 
         $html = '<img src="photo.jpg" alt="Photo" /><br/><hr>';
         $tokens = $htmltokenizer->parse($html, false);
-        $tokenvalues = array_map(fn($t) => $t->value, $tokens);
+        $tokenvalues = array_map(function ($t) { return $t->value; }, $tokens);
 
         $this->assertContains('img', $tokenvalues, 'Should identify "img" self-closing tag');
         $this->assertContains('src', $tokenvalues, 'Should identify "src" attribute');
@@ -240,7 +240,7 @@ final class tokenizer_html_test extends \advanced_testcase {
 
         $html = '<script>var x = 42; if (x > 0) { console.log(x); }</script>';
         $tokens = $htmltokenizer->parse($html, false);
-        $tokenvalues = array_map(fn($t) => $t->value, $tokens);
+        $tokenvalues = array_map(function ($t) { return $t->value; }, $tokens);
 
         $this->assertContains('x', $tokenvalues, 'Should parse JS identifier in script');
         $this->assertContains('42', $tokenvalues, 'Should parse JS literal in script');
@@ -259,7 +259,7 @@ final class tokenizer_html_test extends \advanced_testcase {
 
         $html = '<style>body { color: #333; margin: 10px; }</style>';
         $tokens = $htmltokenizer->parse($html, false);
-        $tokenvalues = array_map(fn($t) => $t->value, $tokens);
+        $tokenvalues = array_map(function ($t) { return $t->value; }, $tokens);
 
         $this->assertContains('body', $tokenvalues, 'Should parse CSS selector');
         $this->assertContains('color', $tokenvalues, 'Should parse CSS property');
@@ -278,7 +278,7 @@ final class tokenizer_html_test extends \advanced_testcase {
 
         $html = '<!DOCTYPE html><html><body>Hello</body></html>';
         $tokens = $htmltokenizer->parse($html, false);
-        $tokenvalues = array_map(fn($t) => $t->value, $tokens);
+        $tokenvalues = array_map(function ($t) { return $t->value; }, $tokens);
 
         $this->assertNotEmpty($tokens, 'Should parse HTML with DOCTYPE');
         $this->assertContains('html', $tokenvalues, 'Should identify "html" tag');

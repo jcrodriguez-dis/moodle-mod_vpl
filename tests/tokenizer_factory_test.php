@@ -29,6 +29,11 @@ use mod_vpl\util\assertf;
 use mod_vpl\tokenizer\tokenizer_factory;
 use mod_vpl\tests\tokenizer_similarity_utils;
 
+defined('MOODLE_INTERNAL') || die();
+
+global $CFG;
+require_once($CFG->dirroot . '/mod/vpl/tests/classes/tokenizer_similarity_utils.php');
+
 /**
  * Unit tests for \mod_vpl\tokenizer\tokenizer_factory class.
  *

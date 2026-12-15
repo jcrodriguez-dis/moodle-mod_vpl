@@ -42,6 +42,29 @@ class behat_mod_vpl extends behat_base {
     use core_behat_file_helper;
 
     /**
+     * Open a VPL administration page for the current activity.
+     *
+     * @Given /^I open the VPL "(Overrides)" administration page$/
+     * @param string $page Page name.
+     */
+    public function i_open_the_vpl_administration_page(string $page): void {
+        global $CFG;
+
+        $paths = ['Overrides' => 'overrides.php'];
+        if (!isset($paths[$page])) {
+            throw new ExpectationException("Unknown VPL administration page '$page'.", $this->getSession());
+        }
+        $query = [];
+        parse_str((string) parse_url($this->getSession()->getCurrentUrl(), PHP_URL_QUERY), $query);
+        if (empty($query['id'])) {
+            throw new ExpectationException('The current page is not a VPL activity page.', $this->getSession());
+        }
+        $this->getSession()->visit(
+            $CFG->wwwroot . '/mod/vpl/forms/' . $paths[$page] . '?id=' . rawurlencode($query['id'])
+        );
+    }
+
+    /**
      * Upload a fixture to a VPL filepicker, including pickers without labels.
      *
      * @When /^I upload the VPL fixture "([^"]*)" to the file field "([^"]*)"$/
@@ -62,9 +85,66 @@ class behat_mod_vpl extends behat_base {
             '//input[@name=' . behat_context_helper::escape($field) . ']' .
                 '/ancestor::*[@data-fieldtype="filepicker"]'
         );
-        $this->open_add_file_window($picker, get_string('pluginname', 'repository_upload'));
-        $this->find_file('repo_upload_file')->attachFile($path);
-        $this->find_button(get_string('upload', 'repository'))->press();
+        $this->execute('behat_general::i_click_on_in_the', [
+            'div.fp-btn-add a, input.fp-btn-choose',
+            'css_element',
+            $picker,
+            'NodeElement',
+        ]);
+        $repositoryname = json_encode(get_string('pluginname', 'repository_upload'));
+        $selected = $this->getSession()->evaluateScript("(function() {
+            var names = document.querySelectorAll('.fp-repo-name');
+            for (var i = 0; i < names.length; i++) {
+                if (names[i].textContent.trim() === $repositoryname) {
+                    names[i].closest('.fp-repo').click();
+                    return true;
+                }
+            }
+            return false;
+        })()");
+        if (!$selected) {
+            throw new ExpectationException('The VPL upload repository is not available.', $this->getSession());
+        }
+        $ready = $this->getSession()->wait(
+            self::get_extended_timeout() * 1000,
+            "Array.prototype.some.call(document.querySelectorAll('input[name=\"repo_upload_file\"]'), function(input) {
+                return input.getClientRects().length > 0;
+            })"
+        );
+        if (!$ready) {
+            throw new ExpectationException("The VPL upload form did not open for '$field'.", $this->getSession());
+        }
+        $file = null;
+        foreach ($this->getSession()->getPage()->findAll('css', 'input[name="repo_upload_file"]') as $input) {
+            if ($input->isVisible()) {
+                $file = $input;
+            }
+        }
+        if ($file === null) {
+            throw new ExpectationException('The VPL upload input is not visible.', $this->getSession());
+        }
+        $file->attachFile($path);
+        $uploadbutton = null;
+        $uploadlabel = get_string('upload', 'repository');
+        foreach ($this->getSession()->getPage()->findAll('css', 'button, input[type="submit"]') as $button) {
+            $label = $button->getText() ?: $button->getAttribute('value');
+            if ($button->isVisible() && trim($label) === $uploadlabel) {
+                $uploadbutton = $button;
+            }
+        }
+        if ($uploadbutton === null) {
+            throw new ExpectationException('The VPL upload button is not visible.', $this->getSession());
+        }
+        $uploadbutton->press();
+        $closed = $this->getSession()->wait(
+            self::get_extended_timeout() * 1000,
+            "Array.prototype.every.call(document.querySelectorAll('.file-picker'), function(picker) {
+                return picker.getClientRects().length === 0;
+            })"
+        );
+        if (!$closed) {
+            throw new ExpectationException('The VPL upload dialog did not close.', $this->getSession());
+        }
         $this->wait_for_pending_js();
     }
 

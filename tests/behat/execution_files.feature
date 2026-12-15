@@ -16,7 +16,8 @@ Feature: In an VPL activity, editing teacher manage execution files
       | user | course | role |
       | teacher1 | C1 | editingteacher |
     And I log in as "teacher1"
-    And I add a "vpl" activity to course "Course 1" section "1" and I fill the form with:
+    And I am on "Course 1" course homepage with editing mode on
+    And I add a "Virtual programming lab" to section "1" and I fill the form with:
       | id_name | VPL activity testing |
       | id_shortdescription | VPL activity short description |
       | id_introeditor | No description |

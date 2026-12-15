@@ -418,7 +418,6 @@ final class jailserver_manager_test extends \advanced_testcase {
      * URL-security restrictions are enforced before sending a jail request.
      */
     public function test_blocked_jail_url(): void {
-        global $USER;
         $this->resetAfterTest();
         set_config('curlsecurityblockedhosts', '127.0.0.1');
         $url = 'http://127.0.0.1/secret';
@@ -426,7 +425,6 @@ final class jailserver_manager_test extends \advanced_testcase {
         $error = '';
         $this->assertFalse(\vpl_jailserver_manager::get_response($url, '{"method":"available"}', $error));
         $this->assertSame('Request failed: ' . $reason, $error);
-        $this->assertDebuggingCalled("Blocked $url: $reason [user {$USER->id}]", DEBUG_NONE);
     }
 
     /**

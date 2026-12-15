@@ -31,6 +31,7 @@ global $CFG;
 
 require_once($CFG->dirroot . '/mod/vpl/vpl.class.php');
 require_once($CFG->dirroot . '/mod/vpl/jail/running_processes.class.php');
+require_once($CFG->dirroot . '/mod/vpl/tests/classes/base_fixture.php');
 
 use mod_vpl\tests\base_fixture;
 
@@ -49,31 +50,31 @@ final class running_processes_test extends base_fixture {
     /**
      * @var object
      */
-    protected object $run;
+    protected $run;
     /**
      * @var object
      */
-    protected object $debug;
+    protected $debug;
 
     /**
      * @var object
      */
-    protected object $evaluate;
+    protected $evaluate;
 
     /**
      * @var object
      */
-    protected object $directrun;
+    protected $directrun;
 
     /**
      * @var object
      */
-    protected object $otheruserrun;
+    protected $otheruserrun;
 
     /**
      * @var object
      */
-    protected object $othervplrun;
+    protected $othervplrun;
 
     /**
      * Method to create the fixture

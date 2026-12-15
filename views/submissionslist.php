@@ -262,9 +262,10 @@ function vpl_get_action_link($str, $link, $comp = 'mod_vpl') {
  */
 function vpl_show_perpage_button($table, $ntabledata, $params) {
     if ($ntabledata > 0) {
-        if ($table->get_default_per_page() < $table->get_page_size()) {
-            $perpagesize = $table->get_default_per_page();
-            $perpagestring = get_string('showperpage', '', $table->get_default_per_page());
+        $defaultperpage = method_exists($table, 'get_default_per_page') ? $table->get_default_per_page() : 30;
+        if ($defaultperpage < $table->get_page_size()) {
+            $perpagesize = $defaultperpage;
+            $perpagestring = get_string('showperpage', '', $defaultperpage);
         } else if ($table->get_page_size() < $ntabledata) {
             $perpagesize = TABLE_SHOW_ALL_PAGE_SIZE;
             $perpagestring = get_string('showall', '', $ntabledata);
@@ -821,7 +822,9 @@ if ($noevaluating) {
     $table->initialbars(count($allstudents) > 10);
     $table->show_download_buttons_at([TABLE_P_BOTTOM]);
     $table->pageable($table->get_page_size() < $ntabledata);
-    $table->set_default_per_page(30);
+    if (method_exists($table, 'set_default_per_page')) {
+        $table->set_default_per_page(30);
+    }
     $table->pagesize($tperpage, $ntabledata);
     $pagesize = $table->get_page_size();
     $pagestart = $page * $pagesize;

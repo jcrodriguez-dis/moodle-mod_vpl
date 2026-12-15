@@ -69,7 +69,7 @@ class similarity_factory {
     /**
      * @var string[] $classloaded Saves legaced classes loaded.
      */
-    private static array $classloaded = [];
+    private static $classloaded = [];
 
     /**
      * Returns an object of a class derived from similarity_base to process

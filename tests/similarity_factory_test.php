@@ -27,6 +27,7 @@ namespace mod_vpl;
 defined('MOODLE_INTERNAL') || die();
 
 global $CFG;
+require_once($CFG->dirroot . '/mod/vpl/tests/classes/testable_similarity_factory.php');
 
 use mod_vpl\similarity\similarity_factory;
 use mod_vpl\tests\testable_similarity_factory;

@@ -104,7 +104,7 @@ class options_form extends \moodleform {
         $mform->addElement('checkbox', $overridefield, get_string($passwordfield), get_string('override', VPL));
         $mform->disabledIf($overridefield, 'action', 'eq', 'delete');
         $mform->addHelpButton($overridefield, 'override', VPL);
-        $mform->addElement('passwordunmask', $passwordfield, null, ['optional' => true]);
+        $mform->addElement('passwordunmask', $passwordfield, get_string($passwordfield), ['optional' => true]);
         $mform->setType($passwordfield, PARAM_TEXT);
         $mform->setDefault($passwordfield, '');
         $mform->disabledIf($passwordfield, $overridefield);

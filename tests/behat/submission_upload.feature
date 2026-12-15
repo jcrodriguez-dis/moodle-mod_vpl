@@ -27,13 +27,21 @@ Feature: Students submit and update files using the upload form
   Scenario: A student uploads individual files and replaces one while keeping another
     Given I select "Submit files individually" from the "Submit method" singleselect
     And I upload the VPL fixture "hello.c" to the file field "file0"
-    And I upload the VPL fixture "notes.txt" to the file field "file1"
-    And I set the field "comments" to "First uploaded submission"
+    And I set the field "comments" to "First file uploaded"
     When I press "id_submitbutton"
     Then I should see "Saved"
     When I press "Continue"
     Then I should see "Submitted"
     And I should see "hello.c"
+    And I should see "Hello from C language!"
+    When I follow "Submission"
+    And I select "Submit files individually" from the "Submit method" singleselect
+    And I upload the VPL fixture "notes.txt" to the file field "file1"
+    And I set the field "comments" to "First uploaded submission"
+    And I press "id_submitbutton"
+    Then I should see "Saved"
+    When I press "Continue"
+    Then I should see "hello.c"
     And I should see "Hello from C language!"
     And I should see "notes.txt"
     And I should see "Submission notes to keep."

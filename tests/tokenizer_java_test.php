@@ -83,7 +83,7 @@ public class Example {
         $this->assertIsArray($tokens, 'Tokens should be an array');
         $this->assertNotEmpty($tokens, 'No tokens generated for Java');
 
-        $tokentypes = array_unique(array_map(fn($t) => $t->type, $tokens));
+        $tokentypes = array_unique(array_map(function ($t) { return $t->type; }, $tokens));
         $expectedtypes = [token_type::RESERVED, token_type::IDENTIFIER, token_type::LITERAL, token_type::OPERATOR];
         $found = false;
         foreach ($expectedtypes as $expected) {
@@ -106,7 +106,7 @@ public class Example {
         $javatokenizer = tokenizer_factory::get('java');
         $javacode = 'public class Test { String name = "hello"; }';
         $javatokens = $javatokenizer->parse($javacode, false);
-        $javatokenvalues = array_map(fn($t) => $t->value, $javatokens);
+        $javatokenvalues = array_map(function ($t) { return $t->value; }, $javatokens);
 
         $this->assertContains('public', $javatokenvalues, 'Java tokenizer should identify "public" keyword');
         $this->assertContains('class', $javatokenvalues, 'Java tokenizer should identify "class" keyword');

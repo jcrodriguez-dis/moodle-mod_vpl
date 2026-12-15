@@ -36,7 +36,7 @@ class token {
      * @var array $hashvalues Cache for hash values of tokens
      * This is used to avoid recalculating the hash for the same token value multiple times.
      */
-    private static array $hashvalues = [];
+    private static $hashvalues = [];
 
     /**
      * @var string $type of current token
@@ -46,12 +46,12 @@ class token {
     /**
      * @var ?string Specific value of current token
      */
-    public ?string $value;
+    public $value;
 
     /**
      * @var int Type of current token
      */
-    public int $line;
+    public $line;
 
     /**
      * Creates a new token with passed type and value

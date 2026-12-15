@@ -28,6 +28,11 @@ namespace mod_vpl;
 use mod_vpl\tests\base_fixture;
 use mod_vpl\util\userpreferences;
 
+defined('MOODLE_INTERNAL') || die();
+
+global $CFG;
+require_once($CFG->dirroot . '/mod/vpl/tests/classes/base_fixture.php');
+
 /**
  * Unit tests for mod_vpl\util\userpreferences.
  *

@@ -228,8 +228,7 @@ class vpl_jailserver_manager {
      */
     public static function generate_jsonrpcid() {
         global $USER;
-        $idtime = hrtime();
-        self::$lastjsonrpcid = $USER->id . '-' . $idtime[0] . '-' . $idtime[1];
+        self::$lastjsonrpcid = $USER->id . '-' . str_replace('.', '', microtime(true));
     }
 
     /**
@@ -430,8 +429,8 @@ class vpl_jailserver_manager {
         $bad = $bad || ! isset($parse['host']);
         $bad = $bad || strlen($parse['host']) < 1;
         // Check if query or fragment is present, which is not allowed.
-        $bad = $bad || isset($parse['query']);
-        $bad = $bad || isset($parse['fragment']);
+        $bad = $bad || strpos($server, '?') !== false || isset($parse['query']);
+        $bad = $bad || strpos($server, '#') !== false || isset($parse['fragment']);
         if ($bad) {
             return true;
         }

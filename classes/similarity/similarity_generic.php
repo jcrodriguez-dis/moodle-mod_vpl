@@ -35,23 +35,23 @@ class similarity_generic extends similarity_base {
      * @var int $lasttypenumber Last type number assigned to a tokenizer dynamicaly.
      * This is used to ensure that each tokenizer class has a unique type number.
      */
-    private static int $lasttypenumber = 50;
+    private static $lasttypenumber = 50;
 
     /**
      * @var array $typenumbers Cache for type numbers of language names
      */
-    private static array $typenumbers = [];
+    private static $typenumbers = [];
 
     /**
      * @var string Language name used to obtain the tokenizer for this similarity class.
      */
-    private string $langname;
+    private $langname;
 
     /**
      * @var int $typenumber Type number for this similarity class.
      * This is used to identify the similarity type.
      */
-    private int $typenumber;
+    private $typenumber;
 
     /**
      * Constructor for the similarity_generic class.

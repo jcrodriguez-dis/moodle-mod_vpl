@@ -36,6 +36,8 @@ require_once($CFG->dirroot . '/mod/vpl/lib.php');
 require_once($CFG->dirroot . '/mod/vpl/locallib.php');
 require_once($CFG->dirroot . '/mod/vpl/vpl.class.php');
 require_once($CFG->dirroot . '/mod/vpl/vpl_submission_CE.class.php');
+require_once($CFG->dirroot . '/mod/vpl/tests/classes/base_fixture.php');
+require_once($CFG->dirroot . '/mod/vpl/tests/classes/testable_submission_ce.php');
 
 use mod_vpl\tests\base_fixture;
 use mod_vpl\tests\testable_submission_ce;
@@ -223,7 +225,7 @@ final class submission_test extends base_fixture {
         preprocess::activity($similar, $vpl, [], true, false, $progress);
         $this->assertEqualsCanonicalizing(
             [$this->students[0]->id, $this->students[1]->id],
-            array_map(static fn($file) => $file->get_userid(), $similar)
+            array_map(static function ($file) { return $file->get_userid(); }, $similar)
         );
 
         $otherteacher = $this->teachers[1];

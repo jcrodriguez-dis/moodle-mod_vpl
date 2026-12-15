@@ -28,10 +28,8 @@ namespace mod_vpl\courseformat;
 use cm_info;
 use core_courseformat\local\overview\overviewitem;
 use core\output\action_link;
-use core\output\local\properties\text_align;
-use core\output\local\properties\button;
-use core\url;
 use mod_vpl\dates;
+use moodle_url;
 
 /**
  * VPL overview integration.
@@ -40,25 +38,29 @@ use mod_vpl\dates;
  * @license http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @author Juan Carlos Rodríguez-del-Pino <jc.rodriguezdelpino@ulpgc.es>
  */
+if (!class_exists(\core_courseformat\activityoverviewbase::class)) {
+    return;
+}
+
 class overview extends \core_courseformat\activityoverviewbase {
     /** @var \mod_vpl $vpl the vpl object. */
-    private \mod_vpl $vpl;
+    private $vpl;
 
     /** @var \stdClass $submissionstatus the submission status object. */
-    private \stdClass $submissionsstatus;
+    private $submissionsstatus;
+
+    /** @var \core\output\renderer_helper|null The renderer helper. */
+    private $rendererhelper;
     /**
      * Constructor.
      *
      * @param cm_info $cm the course module instance.
      * @param \core\output\renderer_helper $rendererhelper the renderer helper.
      */
-    public function __construct(
-        cm_info $cm,
-        /** @var \core\output\renderer_helper $rendererhelper the renderer helper */
-        protected readonly \core\output\renderer_helper $rendererhelper,
-    ) {
+    public function __construct(cm_info $cm, $rendererhelper = null) {
         require_once(dirname(__FILE__) . '/../../locallib.php');
         parent::__construct($cm);
+        $this->rendererhelper = $rendererhelper;
         $this->vpl = new \mod_vpl($this->cm->id);
     }
 
@@ -73,20 +75,18 @@ class overview extends \core_courseformat\activityoverviewbase {
         }
         return $this->submissionsstatus;
     }
-    #[\Override]
     public function get_due_date_overview(): ?overviewitem {
         global $USER;
 
         $dates = new dates($this->cm, $USER->id);
         $duedate = $dates->get_due_date();
         return new overviewitem(
-            name: get_string('duedate', 'mod_vpl'),
-            value: $duedate,
-            content: empty($duedate) ? '-' : userdate($duedate),
+            get_string('duedate', 'mod_vpl'),
+            $duedate,
+            empty($duedate) ? '-' : userdate($duedate)
         );
     }
 
-    #[\Override]
     public function get_actions_overview(): ?overviewitem {
         if ($this->vpl->is_teacher()) {
             $status = $this->get_submissions_status();
@@ -95,37 +95,41 @@ class overview extends \core_courseformat\activityoverviewbase {
                 $alertlabel = get_string('numberofsubmissionsneedgrading', 'assign');
                 $name = get_string('gradeverb');
                 $content = new action_link(
-                    url: new url('/mod/vpl/views/submissionslist.php', ['id' => $this->cm->id, 'selection' => 'notgraded']),
-                    text: $name,
-                    attributes: ['class' => button::SECONDARY_OUTLINE->classes()],
+                    new moodle_url(
+                        '/mod/vpl/views/submissionslist.php',
+                        ['id' => $this->cm->id, 'selection' => 'notgraded']
+                    ),
+                    $name,
+                    null,
+                    ['class' => 'btn btn-outline-secondary']
                 );
                 return new overviewitem(
-                    name: get_string('actions'),
-                    value: $name,
-                    content: $content,
-                    textalign: text_align::CENTER,
-                    alertcount: $needgrading,
-                    alertlabel: $alertlabel,
+                    get_string('actions'),
+                    $name,
+                    $content,
+                    'center',
+                    $needgrading,
+                    $alertlabel
                 );
             }
         } else if ($this->vpl->is_submit_able()) {
             $name = get_string('submit');
             $content = new action_link(
-                url: new url('/mod/vpl/forms/edit.php', ['id' => $this->cm->id]),
-                text: get_string('dueeventaction', 'mod_vpl'),
-                attributes: ['class' => button::SECONDARY_OUTLINE->classes()],
+                new moodle_url('/mod/vpl/forms/edit.php', ['id' => $this->cm->id]),
+                get_string('dueeventaction', 'mod_vpl'),
+                null,
+                ['class' => 'btn btn-outline-secondary']
             );
             return new overviewitem(
-                name: get_string('actions'),
-                value: $name,
-                content: $content,
-                textalign: text_align::CENTER,
+                get_string('actions'),
+                $name,
+                $content,
+                'center'
             );
         }
         return null;
     }
 
-    #[\Override]
     public function get_extra_overview_items(): array {
         global $USER;
         $submissionstatusoverview = null;
@@ -137,27 +141,32 @@ class overview extends \core_courseformat\activityoverviewbase {
         ) {
             $status = $this->get_submissions_status();
             $content = new action_link(
-                url: new url('/mod/vpl/views/submissionslist.php', ['id' => $this->cm->id]),
-                text: get_string('submissions_overview_short', 'mod_vpl', $status),
-                attributes: ['class' => button::SECONDARY_OUTLINE->classes()],
+                new moodle_url('/mod/vpl/views/submissionslist.php', ['id' => $this->cm->id]),
+                get_string('submissions_overview_short', 'mod_vpl', $status),
+                null,
+                ['class' => 'btn btn-outline-secondary']
             );
             $submissionsoverview = new overviewitem(
-                name: get_string('submissions', 'mod_vpl'),
-                value: $status->ugcount,
-                content: $content,
-                textalign: text_align::CENTER,
+                get_string('submissions', 'mod_vpl'),
+                $status->ugcount,
+                $content,
+                'center'
             );
             if ($this->vpl->get_grade() != 0) {
                 $content = new action_link(
-                    url: new url('/mod/vpl/views/submissionslist.php', ['id' => $this->cm->id, 'selection' => 'graded']),
-                    text: get_string('submissions_graded_overview_short', 'mod_vpl', $status),
-                    attributes: ['class' => button::SECONDARY_OUTLINE->classes()],
+                    new moodle_url(
+                        '/mod/vpl/views/submissionslist.php',
+                        ['id' => $this->cm->id, 'selection' => 'graded']
+                    ),
+                    get_string('submissions_graded_overview_short', 'mod_vpl', $status),
+                    null,
+                    ['class' => 'btn btn-outline-secondary']
                 );
                 $gradedsubmissionsoverview = new overviewitem(
-                    name: get_string('graded', 'mod_vpl'),
-                    value: $status->gradedcount,
-                    content: $content,
-                    textalign: text_align::CENTER,
+                    get_string('graded', 'mod_vpl'),
+                    $status->gradedcount,
+                    $content,
+                    'center'
                 );
             }
         } else {
@@ -172,15 +181,18 @@ class overview extends \core_courseformat\activityoverviewbase {
                 } else {
                     $status = $userstatus->datesubmitted;
                     $content = new action_link(
-                        url: new url('/mod/vpl/forms/submissionview.php', ['id' => $this->cm->id, 'userid' => $USER->id]),
-                        text: userdate($userstatus->datesubmitted),
+                        new moodle_url(
+                            '/mod/vpl/forms/submissionview.php',
+                            ['id' => $this->cm->id, 'userid' => $USER->id]
+                        ),
+                        userdate($userstatus->datesubmitted)
                     );
                 }
                 $submissionstatusoverview = new overviewitem(
-                    name: get_string('submission', 'mod_vpl'),
-                    value: $status,
-                    content: $content,
-                    textalign: text_align::CENTER,
+                    get_string('submission', 'mod_vpl'),
+                    $status,
+                    $content,
+                    'center'
                 );
             }
         }

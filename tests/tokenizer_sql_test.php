@@ -84,7 +84,7 @@ CREATE INDEX idx_employees_dept ON employees(dept_id);
         $this->assertIsArray($tokens, 'Tokens should be an array');
         $this->assertNotEmpty($tokens, 'No tokens generated for SQL');
 
-        $tokentypes = array_unique(array_map(fn($t) => $t->type, $tokens));
+        $tokentypes = array_unique(array_map(function ($t) { return $t->type; }, $tokens));
         $expectedtypes = [token_type::RESERVED, token_type::IDENTIFIER, token_type::LITERAL, token_type::OPERATOR];
         $found = false;
         foreach ($expectedtypes as $expected) {

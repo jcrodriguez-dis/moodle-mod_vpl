@@ -23,8 +23,6 @@
  * @author Astor Blizard
  */
 
-use core\output\html_writer;
-
 require_once(__DIR__ . '/../../../config.php');
 
 global $CFG, $PAGE, $OUTPUT;

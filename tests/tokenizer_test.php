@@ -36,6 +36,8 @@ use mod_vpl\tests\testable_tokenizer_base;
 use Exception;
 
 global $CFG;
+require_once($CFG->dirroot . '/mod/vpl/tests/classes/testable_tokenizer.php');
+require_once($CFG->dirroot . '/mod/vpl/tests/classes/testable_tokenizer_base.php');
 
 /**
  * Unit tests for \mod_vpl\tokenizer\tokenizer class.
@@ -66,7 +68,7 @@ final class tokenizer_test extends \advanced_testcase {
      * value: expected error message to catch
      * @var array
      */
-    protected static array $invalidtestcases;
+    protected static $invalidtestcases;
 
     /**
      * List of invalid test cases for get_all_tokens
@@ -75,7 +77,7 @@ final class tokenizer_test extends \advanced_testcase {
      * value: expected error message to catch
      * @var array
      */
-    protected static array $invalidpreparsecases;
+    protected static $invalidpreparsecases;
 
     /**
      * List of test cases for tokenizer::init_set_max_token_count
@@ -84,7 +86,7 @@ final class tokenizer_test extends \advanced_testcase {
      * value: expected value for max_token_count
      * @var array
      */
-    protected static array $maxtokencountcases;
+    protected static $maxtokencountcases;
 
     /**
      * List of test cases for tokenizer::init_override_tokens
@@ -93,7 +95,7 @@ final class tokenizer_test extends \advanced_testcase {
      * value: expected list of override tokens
      * @var array
      */
-    protected static array $overridetokenscases;
+    protected static $overridetokenscases;
 
     /**
      * List of test cases for tokenizer::apply_inheritance
@@ -102,7 +104,7 @@ final class tokenizer_test extends \advanced_testcase {
      * value: expected list of states
      * @var array
      */
-    protected static array $mergetestcases;
+    protected static $mergetestcases;
 
     /**
      * List of test cases for tokenizer::prepare_tokenizer
@@ -111,7 +113,7 @@ final class tokenizer_test extends \advanced_testcase {
      * value: expected regexprs and matchmappings
      * @var array
      */
-    protected static array $preparetestcases;
+    protected static $preparetestcases;
 
     /**
      * List of valid test cases for tokenizer::get_line_tokens
@@ -120,7 +122,7 @@ final class tokenizer_test extends \advanced_testcase {
      * value: input and expected result of tokenizer::get_line_tokens
      * @var array
      */
-    protected static array $getlinetokenstestcases;
+    protected static $getlinetokenstestcases;
 
     /**
      * List of valid test cases for tokenizer::get_line_tokens when overflow has been detected
@@ -129,7 +131,7 @@ final class tokenizer_test extends \advanced_testcase {
      * value: input and expected result of tokenizer::get_line_tokens
      * @var array
      */
-    protected static array $getlinetokenoverflowstestcases;
+    protected static $getlinetokenoverflowstestcases;
 
     /**
      * List of test cases for tokenizer::get_all_tokens
@@ -138,7 +140,7 @@ final class tokenizer_test extends \advanced_testcase {
      * value: expected list of tokens and state
      * @var array
      */
-    protected static array $preparsetestcases;
+    protected static $preparsetestcases;
 
     /**
      * List of test cases for tokenizer::parse
@@ -147,7 +149,7 @@ final class tokenizer_test extends \advanced_testcase {
      * value: expected list of tokens
      * @var array
      */
-    protected static array $parsetestcases;
+    protected static $parsetestcases;
 
     /**
      * Prepare test cases before the execution

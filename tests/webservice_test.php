@@ -37,6 +37,8 @@ require_once($CFG->dirroot . '/mod/vpl/lib.php');
 require_once($CFG->dirroot . '/mod/vpl/locallib.php');
 require_once($CFG->dirroot . '/mod/vpl/vpl.class.php');
 require_once($CFG->dirroot . '/mod/vpl/vpl_submission_CE.class.php');
+require_once($CFG->dirroot . '/mod/vpl/tests/classes/base_fixture.php');
+require_once($CFG->dirroot . '/mod/vpl/tests/classes/testable_webservice.php');
 
 use mod_vpl\tests\base_fixture;
 

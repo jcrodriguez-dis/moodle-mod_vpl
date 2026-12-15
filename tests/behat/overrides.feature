@@ -34,7 +34,8 @@ Feature: In an VPL activity, editing teacher change overrides
       | idn3  | student2 |
 
     And I log in as "teacher1"
-    And I add a "vpl" activity to course "Course 1" section "1" and I fill the form with:
+    And I am on "Course 1" course homepage with editing mode on
+    And I add a "Virtual programming lab" to section "1" and I fill the form with:
       | id_name                | VPL activity name |
       | id_shortdescription    | VPL activity short description |
       | id_introeditor | No description |
@@ -48,7 +49,7 @@ Feature: In an VPL activity, editing teacher change overrides
     Given I log in as "teacher1"
     And I am on "Course 1" course homepage
     When I click on "VPL activity name" "link" in the "region-main" "region"
-    And I navigate to "Overrides" in current page administration
+    And I open the VPL "Overrides" administration page
     And I click on "Add an override" "link" in the "region-main" "region"
     Then I should see "Due date"
     And I click on "Save" "link" in the "region-main" "region"
@@ -63,7 +64,7 @@ Feature: In an VPL activity, editing teacher change overrides
     | override_startdate              | 1  |
     | override_duedate                | 1  |
     | override_password               | 1  |
-    | password                        | si |
+    | Password                        | si |
     | override_reductionbyevaluation  | 1  |
     | reductionbyevaluation           | 1% |
     | override_freeevaluations        | 1  |
@@ -94,6 +95,6 @@ Feature: In an VPL activity, editing teacher change overrides
     And I should not see "Free evaluations:" in the "region-main" "region"
     When I am on "Course 1" course homepage
     And I click on "VPL activity name" "link" in the "region-main" "region"
-    And I navigate to "Overrides" in current page administration
+    And I open the VPL "Overrides" administration page
     Then "Edit" "link" should not exist in the "region-main" "region"
     And "Delete" "link" should not exist in the "region-main" "region"

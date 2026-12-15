@@ -944,13 +944,13 @@ class mod_vpl {
             $extrafields = ', ' . $extrafields;
         }
         $query = <<<SQL
-        SELECT s.$idfield, s.vpl, s.id, s.$otheridfield $extrafields FROM {vpl_submissions} s
-            JOIN
-                (SELECT max(id) as maxid, vpl, $idfield FROM {vpl_submissions}
-                    WHERE vpl=?
-                    GROUP BY $idfield, vpl) as ls
-            ON s.vpl = ls.vpl AND s.$idfield = ls.$idfield AND s.id = ls.maxid;
-        SQL;
+SELECT s.$idfield, s.vpl, s.id, s.$otheridfield $extrafields FROM {vpl_submissions} s
+    JOIN
+        (SELECT max(id) as maxid, vpl, $idfield FROM {vpl_submissions}
+            WHERE vpl=?
+            GROUP BY $idfield, vpl) as ls
+    ON s.vpl = ls.vpl AND s.$idfield = ls.$idfield AND s.id = ls.maxid;
+SQL;
         return $DB->get_records_sql($query, [ $id ]);
     }
 
@@ -2605,12 +2605,12 @@ class mod_vpl {
     public function filter_empty_groups($groups) {
         global $DB;
         $sql = <<<SQL
-            SELECT gm.groupid, COUNT(gm.userid) AS nmembers
-            FROM {groups_members} gm
-            INNER JOIN {groupings_groups} gg ON gm.groupid = gg.groupid
-            WHERE gg.groupingid = :groupingid
-            GROUP BY gm.groupid;
-        SQL;
+SELECT gm.groupid, COUNT(gm.userid) AS nmembers
+FROM {groups_members} gm
+INNER JOIN {groupings_groups} gg ON gm.groupid = gg.groupid
+WHERE gg.groupingid = :groupingid
+GROUP BY gm.groupid;
+SQL;
         $groupingid = $this->get_course_module()->groupingid;
         $groupmembers = $DB->get_records_sql($sql, ['groupingid' => $groupingid]);
         $filtergroups = [];

@@ -1,6 +1,6 @@
 # VPL Behat tests
 
-The acceptance tests target Moodle 4.5 through 5.3. Run them on each Moodle
+The acceptance tests target Moodle 3.9 through 4.4. Run them on each Moodle
 version in that range; a passing run on one version does not validate the others.
 
 ## Running the tests

@@ -658,23 +658,23 @@ class mod_vpl_submission_CE extends mod_vpl_submission {
             $environmentcontent .= vpl_bash_export($name, $value);
         }
         $environmentcontent .= <<<'END_OF_ENVIRONMENT_ACTIONS'
-        for NEWLANG in $VPL_LANG en_US.UTF-8 C.utf8 POSIX C
-        do
-            export LC_ALL=$NEWLANG 2> .vpl_set_locale_error
-            if [ -s .vpl_set_locale_error ]; then
-                rm .vpl_set_locale_error
-                continue
-            else
-                break
-            fi
-        done
-        if [ -n "$VPL_REMOVED_SUBFILES" ] && [ ! -f .vpl_removed_subfiles_notification ]; then
-            printf '%s\n' "$VPL_STR_REMOVED_SUBMITTED_FILES"
-            printf '%s' "$VPL_REMOVED_SUBFILES" | sed 's/^/    /'
-            touch .vpl_removed_subfiles_notification
-        fi
+for NEWLANG in $VPL_LANG en_US.UTF-8 C.utf8 POSIX C
+do
+    export LC_ALL=$NEWLANG 2> .vpl_set_locale_error
+    if [ -s .vpl_set_locale_error ]; then
+        rm .vpl_set_locale_error
+        continue
+    else
+        break
+    fi
+done
+if [ -n "$VPL_REMOVED_SUBFILES" ] && [ ! -f .vpl_removed_subfiles_notification ]; then
+    printf '%s\n' "$VPL_STR_REMOVED_SUBMITTED_FILES"
+    printf '%s' "$VPL_REMOVED_SUBFILES" | sed 's/^/    /'
+    touch .vpl_removed_subfiles_notification
+fi
 
-        END_OF_ENVIRONMENT_ACTIONS;
+END_OF_ENVIRONMENT_ACTIONS;
 
         $data->files['vpl_environment.sh'] = $environmentcontent;
         // Add common script.

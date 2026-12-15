@@ -12,7 +12,8 @@ Feature: Runs JavaScript tests on browser
       | user | course | role |
       | manager1 | C1 | manager |
     And I log in as "manager1"
-    And I add a "vpl" activity to course "Course 1" section "1" and I fill the form with:
+    And I am on "Course 1" course homepage with editing mode on
+    And I add a "Virtual programming lab" to section "1" and I fill the form with:
       | id_name | JavaScript test |
       | id_introeditor | No description |
     And I click on "JavaScript test" "link" in the "region-main" "region"

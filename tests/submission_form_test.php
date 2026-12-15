@@ -148,7 +148,7 @@ final class submission_form_test extends \advanced_testcase {
             $this->assertSame($error, $exception->errorcode);
             throw $exception;
         } finally {
-            $this->assertFileDoesNotExist($filename);
+            $this->assertFalse(file_exists($filename));
             if (is_file($filename)) {
                 unlink($filename);
             }
@@ -233,7 +233,7 @@ final class submission_form_test extends \advanced_testcase {
             $this->assertSame($error, $exception->errorcode);
             throw $exception;
         } finally {
-            $this->assertFileDoesNotExist($filename);
+            $this->assertFalse(file_exists($filename));
             if (is_file($filename)) {
                 unlink($filename);
             }

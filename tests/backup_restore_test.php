@@ -205,10 +205,14 @@ final class backup_restore_test extends \advanced_testcase {
         $course = $this->getDataGenerator()->create_course();
         $this->courseid = $course->id;
         $activity = $this->getDataGenerator()->create_module('vpl', ['course' => $course->id]);
-        $step = $this->getMockBuilder(tests\testable_restore_vpl_activity_structure_step::class)
-            ->disableOriginalConstructor()
-            ->onlyMethods(['get_new_parentid'])
-            ->getMock();
+        $builder = $this->getMockBuilder(tests\testable_restore_vpl_activity_structure_step::class);
+        $builder->disableOriginalConstructor();
+        if (method_exists($builder, 'onlyMethods')) {
+            $builder->onlyMethods(['get_new_parentid']);
+        } else {
+            $builder->setMethods(['get_new_parentid']);
+        }
+        $step = $builder->getMock();
         $step->expects($this->exactly(2))->method('get_new_parentid')->with('vpl')->willReturn($activity->id);
         $base = $CFG->dataroot . '/vpl_data/' . $activity->id . '/';
         $groups = ['required_files' => 'restore_required_file', 'execution_files' => 'restore_execution_file'];
@@ -223,8 +227,8 @@ final class backup_restore_test extends \advanced_testcase {
                     'Invalid file path in backup: ' . $activity->id . '/' . $filename,
                     DEBUG_NORMAL
                 );
-                $this->assertDirectoryDoesNotExist($base . $group);
-                $this->assertFileDoesNotExist($base . 'escape.txt');
+                $this->assertFalse(is_dir($base . $group));
+                $this->assertFalse(file_exists($base . 'escape.txt'));
             } else {
                 $this->assertFileExists($base . $group . '/' . $expectedname);
                 $this->assertSame($expectedcontent, file_get_contents($base . $group . '/' . $expectedname));

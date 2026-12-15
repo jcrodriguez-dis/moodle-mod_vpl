@@ -30,6 +30,7 @@ defined('MOODLE_INTERNAL') || die();
 global $CFG;
 require_once($CFG->dirroot . '/mod/vpl/lib.php');
 require_once($CFG->dirroot . '/mod/vpl/locallib.php');
+require_once($CFG->dirroot . '/mod/vpl/tests/classes/base_fixture.php');
 require_once($CFG->dirroot . '/mod/vpl/vpl.class.php');
 require_once($CFG->dirroot . '/mod/vpl/vpl_submission_CE.class.php');
 
@@ -175,9 +176,13 @@ final class privacy_provider_test extends base_fixture {
         $userdatadir = "{$CFG->dataroot}/vpl_data/{$vplid}/usersdata/{$user->id}";
         $this->assertTrue(is_dir($userdatadir));
 
-        $manager = $this->getMockBuilder(manager::class)
-            ->onlyMethods(['get_component_list'])
-            ->getMock();
+        $builder = $this->getMockBuilder(manager::class);
+        if (method_exists($builder, 'onlyMethods')) {
+            $builder->onlyMethods(['get_component_list']);
+        } else {
+            $builder->setMethods(['get_component_list']);
+        }
+        $manager = $builder->getMock();
         $manager->method('get_component_list')->willReturn(['mod_vpl']);
 
         $contextlistcollection = $manager->get_contexts_for_userid($user->id);
@@ -196,7 +201,7 @@ final class privacy_provider_test extends base_fixture {
 
         $manager->delete_data_for_user($approvedcollection);
         $this->assertSame(0, $DB->count_records('vpl_submissions', ['vpl' => $vplid, 'userid' => $user->id]));
-        $this->assertDirectoryDoesNotExist($userdatadir);
+        $this->assertFalse(is_dir($userdatadir));
     }
 
     /**
@@ -374,7 +379,7 @@ final class privacy_provider_test extends base_fixture {
         // The terminalFontSize default is (12), so it is stripped.
         $expected = 'editorTheme: dark, editorShowInvisibles: 1';
         $tag = \mod_vpl\util\userpreferences::PREFERENCE_NAME;
-        $this->assertObjectHasProperty($tag, $data);
+        $this->assertTrue(property_exists($data, $tag));
         $this->assertEquals($expected, $data->{$tag}->value);
     }
     /**

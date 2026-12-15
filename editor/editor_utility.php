@@ -94,14 +94,14 @@ class vpl_editor_util {
         global $CFG;
         $i18n = json_encode(self::i18n());
         $html = <<<"HTML"
-        <script>
-        window.VPLi18n = $i18n;
-        </script>
-        HTML;
+<script>
+window.VPLi18n = $i18n;
+</script>
+HTML;
         if ($CFG->debugdeveloper) {
             $html .= <<<"HTML"
-            <script>window.VPLDebugMode = true;</script>
-            HTML;
+<script>window.VPLDebugMode = true;</script>
+HTML;
         }
         echo $html;
     }
@@ -117,10 +117,10 @@ class vpl_editor_util {
         $description .= $vpl->get_fulldescription_with_basedon();
         $descriptionstr = json_encode($description);
         $html = <<<"HTML"
-        <script>
-        window.VPLDescription = $descriptionstr;
-        </script>
-        HTML;
+<script>
+window.VPLDescription = $descriptionstr;
+</script>
+HTML;
         echo $html;
     }
 
@@ -558,14 +558,14 @@ HTML;
         $jsonusers = json_encode($users);
         $url = new moodle_url('/mod/vpl/jscript/updatesublist.js');
         $html = <<<"HTML"
-        <script src="{$url}"></script>
-        <script>
-            if  (typeof window.VPL === 'undefined') {
-                window.VPL = {};
-            }
-            window.VPL.evaluateStudents = {$jsonusers};
-        </script>
-        HTML;
+<script src="{$url}"></script>
+<script>
+    if  (typeof window.VPL === 'undefined') {
+        window.VPL = {};
+    }
+    window.VPL.evaluateStudents = {$jsonusers};
+</script>
+HTML;
         echo $html;
         $PAGE->requires->js_call_amd('mod_vpl/evaluationmonitor', 'multievaluation', ['ajaxutls' => $ajaxurls]);
     }

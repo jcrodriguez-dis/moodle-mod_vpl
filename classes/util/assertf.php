@@ -34,7 +34,7 @@ class assertf {
     /**
      * @var bool $disable Flag for enable or disable asserts, default disable.
      */
-    private static bool $disable = true;
+    private static $disable = true;
 
     /**
      * Disable asserts.
@@ -53,7 +53,7 @@ class assertf {
      * @var bool $messagewithcolors Flag to enable or disable the colors at error messages.
      * This option must be false at production.
      */
-    public static bool $messagewithcolors = false;
+    public static $messagewithcolors = false;
 
     /**
      * Get error message for passed filename and message

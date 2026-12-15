@@ -474,7 +474,7 @@ foreach ($vpls as $vpl) {
             new moodle_url('/mod/vpl/views/submissionslist.php', ['id' => $cmid]),
             get_string('submissions_overview_short', 'mod_vpl', $status),
             null,
-            ['class' => 'btn btn-secondary'],
+            ['class' => 'btn btn-secondary']
         );
         $gradeable = $vpl->get_grade() != 0;
         $needgrade = $gradeable && ($status->gradedcount < $status->subcount);
@@ -486,7 +486,7 @@ foreach ($vpls as $vpl) {
                 new moodle_url('/mod/vpl/views/submissionslist.php', ['id' => $cmid, 'selection' => 'graded']),
                 get_string('submissions_graded_overview_short', 'mod_vpl', $status),
                 null,
-                ['class' => 'btn btn-secondary'],
+                ['class' => 'btn btn-secondary']
             );
         } else {
             $row[] = '';
@@ -497,7 +497,7 @@ foreach ($vpls as $vpl) {
                 new moodle_url('/mod/vpl/views/submissionslist.php', ['id' => $cmid, 'selection' => 'notgraded']),
                 $str,
                 null,
-                ['class' => 'btn btn-secondary'],
+                ['class' => 'btn btn-secondary']
             );
         } else {
             $row[] = '';

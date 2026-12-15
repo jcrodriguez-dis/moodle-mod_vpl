@@ -266,8 +266,7 @@ class session_manager {
      * @return string
      */
     protected static function new_token(int $vplid, int $userid): string {
-        [$minutes, $nanoseconds] = hrtime(); // Add some entropy.
-        $message = implode('|', [$nanoseconds, $vplid, $userid, complex_random_string(64), $minutes]);
+        $message = implode('|', [microtime(true), $vplid, $userid, complex_random_string(64)]);
         return hash('sha256', $message);
     }
 

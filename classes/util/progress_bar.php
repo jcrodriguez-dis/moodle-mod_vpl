@@ -25,6 +25,10 @@
 
 namespace mod_vpl\util;
 
+if (!class_exists(\core\output\progress_bar::class) && class_exists(\progress_bar::class)) {
+    class_alias(\progress_bar::class, \core\output\progress_bar::class);
+}
+
 /**
  * Class to show a progress bar using the Moodle core progress bar.
  */
@@ -50,6 +54,12 @@ class progress_bar extends \core\output\progress_bar {
      */
     protected $starttime;
 
+    /** @var string The progress bar HTML identifier. */
+    protected $id;
+
+    /** @var float Current progress percentage. */
+    protected $percent = 0;
+
     /**
      * Constructor
      *
@@ -58,7 +68,8 @@ class progress_bar extends \core\output\progress_bar {
      * @param int $max maximum value (default 100)
      */
     public function __construct($text = '', $min = 0, $max = 100) {
-        parent::__construct('vpl_pb_' . uniqid(), 500, true);
+        $this->id = 'vpl_pb_' . uniqid();
+        parent::__construct($this->id, 500, true);
         $this->text = $text;
         $this->min = $min;
         $this->max = $max;
@@ -72,7 +83,7 @@ class progress_bar extends \core\output\progress_bar {
      */
     protected function scroll_into_view() {
         echo \html_writer::script(
-            'var e = document.getElementById(' . json_encode($this->get_id()) . ');' .
+            'var e = document.getElementById(' . json_encode($this->get_progress_id()) . ');' .
             'if (e) { e.scrollIntoView({block: "nearest"}); }'
         );
         self::flush_all();
@@ -91,6 +102,7 @@ class progress_bar extends \core\output\progress_bar {
         $range = $this->max - $this->min;
         $percent = $range > 0 ? (($value - $this->min) * 100) / $range : 100;
         $percent = max(0, min(100, $percent));
+        $this->percent = $percent;
         $text = $this->text;
         if ($percent >= 100) {
             $text .= ' ' . get_string('numseconds', '', time() - $this->starttime);
@@ -107,8 +119,31 @@ class progress_bar extends \core\output\progress_bar {
      * @param string $msg status message
      */
     protected function update_raw($percent, $msg) {
-        parent::update_raw($percent, $msg);
+        $this->percent = $percent;
+        if (method_exists(get_parent_class($this), 'update_raw')) {
+            parent::update_raw($percent, $msg);
+        } else {
+            parent::update_full($percent, $msg);
+        }
         self::flush_all();
+    }
+
+    /**
+     * Get the progress bar HTML identifier.
+     *
+     * @return string
+     */
+    protected function get_progress_id() {
+        return $this->id;
+    }
+
+    /**
+     * Get the current progress percentage.
+     *
+     * @return float
+     */
+    protected function get_progress_percent() {
+        return $this->percent;
     }
 
     /**
@@ -126,7 +161,7 @@ class progress_bar extends \core\output\progress_bar {
      * @param string $text text to show
      */
     public function print_text($text) {
-        $this->update_full($this->get_percent(), $text);
+        $this->update_full($this->get_progress_percent(), $text);
         self::flush_all();
     }
 
@@ -135,7 +170,7 @@ class progress_bar extends \core\output\progress_bar {
      */
     public function hide() {
         echo \html_writer::script(
-            'var e = document.getElementById(' . json_encode($this->get_id()) . ');' .
+            'var e = document.getElementById(' . json_encode($this->get_progress_id()) . ');' .
             'if (e) { e.style.display = "none"; }'
         );
         self::flush_all();

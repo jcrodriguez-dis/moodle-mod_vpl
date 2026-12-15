@@ -28,6 +28,8 @@ use mod_vpl\similarity\utility;
 use html_table;
 use html_writer;
 
+define('NO_OUTPUT_BUFFERING', true);
+
 require_once(dirname(__FILE__) . '/../../../config.php');
 require_once(dirname(__FILE__) . '/../locallib.php');
 require_once(dirname(__FILE__) . '/../vpl.class.php');

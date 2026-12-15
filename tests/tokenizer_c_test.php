@@ -73,7 +73,7 @@ int main() {
         $this->assertIsArray($tokens, 'Tokens should be an array');
         $this->assertNotEmpty($tokens, 'No tokens generated for C');
 
-        $tokentypes = array_unique(array_map(fn($t) => $t->type, $tokens));
+        $tokentypes = array_unique(array_map(function ($t) { return $t->type; }, $tokens));
         $expectedtypes = [token_type::RESERVED, token_type::IDENTIFIER, token_type::LITERAL, token_type::OPERATOR];
         $found = false;
         foreach ($expectedtypes as $expected) {
@@ -96,7 +96,7 @@ int main() {
         $ctokenizer = tokenizer_factory::get('c');
         $ccode = 'int main() { return 0; }';
         $ctokens = $ctokenizer->parse($ccode, false);
-        $ctokenvalues = array_map(fn($t) => $t->value, $ctokens);
+        $ctokenvalues = array_map(function ($t) { return $t->value; }, $ctokens);
 
         $this->assertContains('int', $ctokenvalues, 'C tokenizer should identify "int" keyword');
         $this->assertContains('main', $ctokenvalues, 'C tokenizer should identify "main" identifier');
@@ -118,7 +118,7 @@ int main() {
         $ccode = '// This is a comment
 int x = 5;';
         $ctokens = $ctokenizer->parse($ccode, false);
-        $ctokenvalues = array_map(fn($t) => $t->value, $ctokens);
+        $ctokenvalues = array_map(function ($t) { return $t->value; }, $ctokens);
 
         $this->assertContains('int', $ctokenvalues, 'Should parse code after comment');
         $this->assertContains('x', $ctokenvalues, 'Should parse identifier after comment');
@@ -128,7 +128,7 @@ int x = 5;';
 comment */
 int y = 10;';
         $cpptokens = $ctokenizer->parse($cppcode, false);
-        $cpptokenvalues = array_map(fn($t) => $t->value, $cpptokens);
+        $cpptokenvalues = array_map(function ($t) { return $t->value; }, $cpptokens);
 
         $this->assertContains('int', $cpptokenvalues, 'Should parse code after multi-line comment');
         $this->assertContains('y', $cpptokenvalues, 'Should parse identifier after multi-line comment');
@@ -160,7 +160,7 @@ int y = 10;';
         $ctokenizer = tokenizer_factory::get('c');
         $ccode = 'int a = 42; float b = 3.14; int c = 0xFF; double d = 1.5e-10;';
         $ctokens = $ctokenizer->parse($ccode, false);
-        $ctokenvalues = array_map(fn($t) => $t->value, $ctokens);
+        $ctokenvalues = array_map(function ($t) { return $t->value; }, $ctokens);
 
         $this->assertContains('42', $ctokenvalues, 'Should parse integer literal');
         $this->assertNotEmpty($ctokens, 'Should parse various numeric formats');

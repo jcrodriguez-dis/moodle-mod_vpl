@@ -18,14 +18,15 @@ Feature: In an VPL activity, editing teacher change activity modes
       | teacher1 | C1 | editingteacher |
       | student1 | C1 | student |
     And I log in as "teacher1"
-    And I add a "vpl" activity to course "Course 1" section "1" and I fill the form with:
+    And I am on "Course 1" course homepage with editing mode on
+    And I add a "Virtual programming lab" to section "1" and I fill the form with:
       | id_name | VPL simple |
       | id_shortdescription | VPL activity short description |
       | id_introeditor | Full description simple|
       | id_duedate_enabled | "" |
       | id_maxfiles | 33 |
       | id_grade_modgrade_type | None |
-    And I add a "vpl" activity to course "Course 1" section "1" and I fill the form with:
+    And I add a "Virtual programming lab" to section "1" and I fill the form with:
       | id_name | VPL base activity |
       | id_shortdescription | VPL activity short description |
       | id_introeditor | Full description based on |
@@ -38,7 +39,7 @@ Feature: In an VPL activity, editing teacher change activity modes
     Given I log in as "teacher1"
     And I am on "Course 1" course homepage
     And I click on "VPL simple" "link" in the "region-main" "region"
-    And I navigate to "Settings" in current page administration
+    And I navigate to "Edit settings" in current page administration
     And I set the following fields to these values:
       | id_activity_mode | Normal |
     And I press "Save and display"
@@ -58,7 +59,7 @@ Feature: In an VPL activity, editing teacher change activity modes
     Given I log in as "teacher1"
     And I am on "Course 1" course homepage
     And I click on "VPL simple" "link" in the "region-main" "region"
-    And I navigate to "Settings" in current page administration
+    And I navigate to "Edit settings" in current page administration
     And I set the following fields to these values:
       | id_activity_mode | No students |
     And I press "Save and display"
@@ -85,7 +86,7 @@ Feature: In an VPL activity, editing teacher change activity modes
     Given I log in as "teacher1"
     And I am on "Course 1" course homepage
     And I click on "VPL simple" "link" in the "region-main" "region"
-    And I navigate to "Settings" in current page administration
+    And I navigate to "Edit settings" in current page administration
     And I set the following fields to these values:
       | id_activity_mode | Students read-only |
     And I press "Save and display"
@@ -104,7 +105,7 @@ Feature: In an VPL activity, editing teacher change activity modes
     Given I log in as "teacher1"
     And I am on "Course 1" course homepage
     And I click on "VPL simple" "link" in the "region-main" "region"
-    And I navigate to "Settings" in current page administration
+    And I navigate to "Edit settings" in current page administration
     And I set the following fields to these values:
       | id_activity_mode | Based on |
     And I press "Save and display"
@@ -131,7 +132,7 @@ Feature: In an VPL activity, editing teacher change activity modes
     Given I log in as "teacher1"
     And I am on "Course 1" course homepage
     And I click on "VPL simple" "link" in the "region-main" "region"
-    And I navigate to "Settings" in current page administration
+    And I navigate to "Edit settings" in current page administration
     And I set the following fields to these values:
       | id_activity_mode | Example |
     And I press "Save and display"
@@ -153,7 +154,7 @@ Feature: In an VPL activity, editing teacher change activity modes
     Given I log in as "teacher1"
     And I am on "Course 1" course homepage
     And I click on "VPL simple" "link" in the "region-main" "region"
-    And I navigate to "Settings" in current page administration
+    And I navigate to "Edit settings" in current page administration
     And I set the following fields to these values:
       | id_activity_mode | VPL question |
     And I press "Save and display"
@@ -180,17 +181,17 @@ Feature: In an VPL activity, editing teacher change activity modes
     Given I log in as "teacher1"
     And I am on "Course 1" course homepage
     And I click on "VPL simple" "link" in the "region-main" "region"
-    And I navigate to "Settings" in current page administration
+    And I navigate to "Edit settings" in current page administration
     And I set the following fields to these values:
       | id_activity_mode | No students |
     And I press "Save and display"
     Then I should see "VPL simple"
-    When I navigate to "Settings" in current page administration
+    When I navigate to "Edit settings" in current page administration
     And I set the following fields to these values:
       | id_activity_mode | Based on |
     And I press "Save and display"
     Then I should see "VPL simple"
-    When I navigate to "Settings" in current page administration
+    When I navigate to "Edit settings" in current page administration
     And I set the following fields to these values:
       | id_activity_mode | VPL question |
     And I press "Save and display"

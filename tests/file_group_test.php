@@ -407,7 +407,7 @@ final class file_group_test extends \advanced_testcase {
         }
         $this->assertTrue($zip->close());
         unlink($zipfilename);
-        $this->assertFileDoesNotExist($zipfilename);
+        $this->assertFalse(file_exists($zipfilename));
         $this->assertEquals($expectedfiles, $zipfiles);
     }
     /**

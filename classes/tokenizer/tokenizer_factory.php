@@ -39,7 +39,7 @@ class tokenizer_factory {
      * @var array $tkloaded Array of loaded tokenizers
      * This is used to avoid loading the same tokenizer multiple times.
      */
-    private static array $tkloaded = [];
+    private static $tkloaded = [];
 
     /**
      * Get tokenizer for passed programming language

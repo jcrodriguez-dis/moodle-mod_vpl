@@ -36,7 +36,7 @@ use core\activity_dates;
  */
 class dates extends activity_dates {
     /** @var int $duedate the cached activity due date */
-    private int $duedate;
+    private $duedate;
 
     /**
      * Returns a list with the startdate and duedate in mod_vpl if availables.
