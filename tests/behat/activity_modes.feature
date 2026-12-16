@@ -60,7 +60,7 @@ Feature: In an VPL activity, editing teacher change activity modes
     And I am on "Course 1" course homepage
     And I turn editing mode on
     And I open "VPL simple" actions menu
-    And I choose "Show" in the open action menu
+    And I choose the show action in the open VPL action menu
     And I turn editing mode off
     And I log out
     When I log in as "student1"
@@ -106,7 +106,7 @@ Feature: In an VPL activity, editing teacher change activity modes
     And I am on "Course 1" course homepage
     And I turn editing mode on
     And I open "VPL simple" actions menu
-    And I choose "Show" in the open action menu
+    And I choose the show action in the open VPL action menu
     And I turn editing mode off
     And I log out
     When I log in as "student1"
@@ -155,7 +155,7 @@ Feature: In an VPL activity, editing teacher change activity modes
     And I am on "Course 1" course homepage
     And I turn editing mode on
     And I open "VPL simple" actions menu
-    And I choose "Show" in the open action menu
+    And I choose the show action in the open VPL action menu
     And I turn editing mode off
     And I log out
     When I log in as "student1"

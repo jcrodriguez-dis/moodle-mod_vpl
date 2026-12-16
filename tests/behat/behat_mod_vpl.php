@@ -79,6 +79,30 @@ class behat_mod_vpl extends behat_base {
     }
 
     /**
+     * Choose the show action in the open activity action menu across Moodle versions.
+     *
+     * Moodle 4.3 places the action in an "Availability" submenu; other versions use "Show".
+     *
+     * @Given /^I choose the show action in the open VPL action menu$/
+     */
+    public function i_choose_the_show_action_in_the_open_vpl_action_menu(): void {
+        $links = $this->getSession()->getPage()->findAll(
+            'xpath',
+            '//*[contains(concat(" ", normalize-space(@class), " "), " moodle-actionmenu ")]' .
+                '//*[contains(concat(" ", normalize-space(@class), " "), " dropdown-menu ")]' .
+                '//a[normalize-space(.)=' . behat_context_helper::escape(get_string('availability')) . ']'
+        );
+        $item = get_string('show');
+        foreach ($links as $link) {
+            if ($link->isVisible()) {
+                $item = get_string('availability') . ' > ' . get_string('showoncoursepage');
+                break;
+            }
+        }
+        $this->execute('behat_action_menu::i_choose_in_the_open_action_menu', [$item]);
+    }
+
+    /**
      * Open a VPL administration page for the current activity.
      *
      * @Given /^I open the VPL "(Overrides)" administration page$/
@@ -281,10 +305,25 @@ class behat_mod_vpl extends behat_base {
         );
         $this->getSession()->evaluateScript("document.querySelector($encodedselector).click();");
         if ($selector === '#vpl_ide_save') {
-            $this->wait_for_vpl_editor(
-                "document.querySelector('#vpl_ide_save').classList.contains('ui-state-disabled')",
-                'The VPL editor did not finish saving the files.'
-            );
+            try {
+                $this->wait_for_vpl_editor(
+                    "document.querySelector('#vpl_ide_save').classList.contains('ui-state-disabled')",
+                    'The VPL editor did not finish saving the files.'
+                );
+            } catch (ExpectationException $e) {
+                $dialogs = $this->getSession()->evaluateScript("(function() {
+                    return Array.prototype.filter.call(document.querySelectorAll('.ui-dialog'), function(dialog) {
+                        return dialog.getClientRects().length > 0;
+                    }).map(function(dialog) {
+                        return dialog.innerText.trim();
+                    }).join('\\n---\\n');
+                })()");
+                $message = 'The VPL editor did not finish saving the files.';
+                if ($dialogs) {
+                    $message .= "\nVisible VPL dialogs:\n" . $dialogs;
+                }
+                throw new ExpectationException($message, $this->getSession());
+            }
         }
     }
 
