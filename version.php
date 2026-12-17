@@ -29,7 +29,7 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version = 2026112711; // YYYYMMDDHH (year, month, day, hour).
+$plugin->version = 2026112709; // YYYYMMDDHH (year, month, day, hour).
 $plugin->requires = 2020061500; // Moodle 3.9.0.
 $plugin->maturity = MATURITY_STABLE;
 $plugin->release = '5.0.3L';
