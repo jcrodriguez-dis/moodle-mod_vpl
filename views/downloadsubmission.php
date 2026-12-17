@@ -73,7 +73,7 @@ try {
         throw new Exception(get_string('nosubmission', VPL));
     }
     if ($subinstance->vpl != $vpl->get_instance()->id) {
-        throw new Exception(get_string('invalidcourseid'));
+        throw new Exception(get_string('invalidcourseid', 'error'));
     }
     $submissionid = $subinstance->id;
 

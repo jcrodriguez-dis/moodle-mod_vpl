@@ -492,7 +492,7 @@ foreach ($vpls as $vpl) {
             $row[] = '';
         }
         if ($needgrade) {
-            $str = s(get_string('gradeverb'));
+            $str = s(get_string(vpl_get_gradeverb_str()));
             $row[] = $OUTPUT->action_link(
                 new moodle_url('/mod/vpl/views/submissionslist.php', ['id' => $cmid, 'selection' => 'notgraded']),
                 $str,

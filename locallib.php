@@ -259,6 +259,20 @@ function vpl_get_gradenoun_str() {
 }
 
 /**
+ * Return 'gradeverb' or 'grade' for backward compatibility.
+ * @todo This function is to be remove when Moodle 4.0 be not supported by VPL.
+ *
+ * @return string
+ * @codeCoverageIgnore
+ */
+function vpl_get_gradeverb_str() {
+    if (get_string_manager()->string_exists('gradeverb', 'core')) {
+        return 'gradeverb';
+    }
+    return 'grade';
+}
+
+/**
  * Generate URL relative page with params
  *
  * param string $url URL to the page
