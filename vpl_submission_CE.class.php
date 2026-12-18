@@ -976,6 +976,9 @@ class mod_vpl_submission_CE extends mod_vpl_submission {
         if ($processinfo == false) { // No process found.
             throw new moodle_exception('error:processnotfound', VPL);
         }
+        if ($processinfo->submissionid != $this->instance->id) {
+            throw new moodle_exception('error:processsubmissionmismatch', VPL);
+        }
         $response = $this->jailreaction('getresult', $processinfo);
         if ($response === false) {
             throw new moodle_exception('error:executionresultmissing', VPL);

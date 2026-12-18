@@ -214,37 +214,14 @@ tr.vpl_hidden_evaluation_row {
 }
 
 /* Using vpl_body_fullscreen class to get fullscreen */
-.vpl_body_fullscreen .block {
-    display: none;
-    visibility: hidden;
-}
-
-.vpl_body_fullscreen header {
-    display: none;
-    visibility: hidden;
-}
-
-.vpl_body_fullscreen #dock {
-    display: none;
-    visibility: hidden;
-}
-
-.vpl_body_fullscreen .back-to-top {
-    display: none;
-    visibility: hidden;
-}
-
-.vpl_body_fullscreen #nav-drawer {
-    display: none;
-    visibility: hidden;
-}
-
-.vpl_body_fullscreen nav {
-    display: none;
-    visibility: hidden;
-}
-
-.vpl_body_fullscreen .d-print-none {
+.vpl_body_fullscreen .block,
+.vpl_body_fullscreen header,
+.vpl_body_fullscreen #dock,
+.vpl_body_fullscreen .back-to-top,
+.vpl_body_fullscreen #nav-drawer,
+.vpl_body_fullscreen nav,
+.vpl_body_fullscreen .d-print-none,
+.vpl_body_fullscreen #sticky-footer {
     display: none;
     visibility: hidden;
 }

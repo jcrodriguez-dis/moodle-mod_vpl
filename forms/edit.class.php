@@ -264,10 +264,10 @@ class mod_vpl_edit {
 
     /**
      * Request the execution (run|debug|evaluate|test_evaluate) of a user's submission or test_evaluate
-     * @param mod_vpl $vpl
-     * @param int $userid
-     * @param string $action
-     * @param array $options for the execution
+     * @param mod_vpl $vpl VPL activity object.
+     * @param int $userid User ID of the submission owner.
+     * @param string $action Action to perform: run, debug, evaluate, test_evaluate.
+     * @param array $options Options for the execution.
      * @throws Exception
      * @return Object with execution information
      */
