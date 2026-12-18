@@ -308,6 +308,8 @@ final class submission_test extends base_fixture {
         $wrongsubmission = new class ($vpl, $teachersubmission) extends mod_vpl_submission_CE {
             /**
              * Overrides jailreaction to prevent contacting the jail server.
+             * @param string $action The action being performed.
+             * @param object|false $processinfo Information about the process.
              */
             public function jailreaction($action, $processinfo = false) {
                 throw new \coding_exception('The jail server must not be contacted for another submission.');
@@ -331,6 +333,8 @@ final class submission_test extends base_fixture {
         $submission = new class ($vpl, $studentsubmission) extends mod_vpl_submission_CE {
             /**
              * Overrides jailreaction to provide a predefined result.
+             * @param string $action The action being performed.
+             * @param object|false $processinfo Information about the process.
              */
             public function jailreaction($action, $processinfo = false) {
                 return [
