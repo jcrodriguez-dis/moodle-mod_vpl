@@ -166,7 +166,7 @@ try {
             if (! $instance->$action && ! $vpl->is_teacher()) {
                 throw new Exception(get_string('notavailable'));
             }
-            $result->response = mod_vpl_edit::execute($vpl, $USER->id, $action, $actiondata);
+            $result->response = mod_vpl_edit::execute($vpl, $userid, $action, $actiondata);
             break;
         case 'retrieve':
         case 'cancel':
