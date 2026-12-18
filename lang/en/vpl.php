@@ -192,6 +192,7 @@ $string['error:invalidevaluator'] = 'Invalid vplevaluator plugin ({$a}): disable
 $string['error:invalidfile'] = 'Invalid file ({$a})';
 $string['error:invalidnumericgrade'] = 'Invalid numeric grade: {$a}';
 $string['error:processnotfound'] = 'Execution process not found.';
+$string['error:processsubmissionmismatch'] = 'The execution process is associated with a different submission.';
 $string['error:processwithoutsubmission'] = 'The execution process is not associated with a submission.';
 $string['error:recordnotdeleted'] = "Record not deleted '{\$a}'";
 $string['error:recordnotinserted'] = "Record not inserted '{\$a}'";

@@ -274,6 +274,85 @@ final class submission_test extends base_fixture {
     }
 
     /**
+     * Teacher-owned evaluation jobs save results to the student's submission.
+     *
+     * @covers \mod_vpl_submission_CE::retrieveresult
+     */
+    public function test_teacher_evaluation_saves_student_automatic_grade(): void {
+        global $DB;
+        $student = $this->students[0];
+        $teacher = $this->editingteachers[0];
+        $vplid = $this->vplonefile->get_instance()->id;
+        $DB->set_field(VPL, 'automaticgrading', 1, ['id' => $vplid]);
+        \mod_vpl::reset_db_cache();
+        $vpl = new \mod_vpl($this->vplonefile->get_course_module()->id);
+        $studentsubmission = $vpl->last_user_submission($student->id);
+
+        $this->setUser($teacher);
+        $files = ['a.c' => "int main(){\nprintf(\"Teacher\");\n}"];
+        $error = '';
+        $teachersubmissionid = $vpl->add_submission($teacher->id, $files, '', $error);
+        $this->assertNotFalse($teachersubmissionid, $error);
+        $teachersubmission = $DB->get_record(VPL_SUBMISSIONS, ['id' => $teachersubmissionid], '*', MUST_EXIST);
+
+        $processid = \vpl_running_processes::set((object) [
+            'userid' => $teacher->id,
+            'vpl' => $vplid,
+            'type' => mod_vpl_submission_CE::TEVALUATE,
+            'server' => 'https://jail.example.invalid',
+            'time_limit' => time() + 60,
+            'adminticket' => 'teacher-evaluation',
+            'submissionid' => $studentsubmission->id,
+        ]);
+
+        $wrongsubmission = new class ($vpl, $teachersubmission) extends mod_vpl_submission_CE {
+            /**
+             * Overrides jailreaction to prevent contacting the jail server.
+             */
+            public function jailreaction($action, $processinfo = false) {
+                throw new \coding_exception('The jail server must not be contacted for another submission.');
+            }
+        };
+        try {
+            $wrongsubmission->retrieveresult($processid);
+            $this->fail('Expected a submission mismatch exception.');
+        } catch (\moodle_exception $e) {
+            $this->assertStringContainsString('different submission', $e->getMessage());
+        }
+        $unchangedteacher = $DB->get_record(
+            VPL_SUBMISSIONS,
+            ['id' => $teachersubmissionid],
+            '*',
+            MUST_EXIST
+        );
+        $this->assertEquals(0, $unchangedteacher->dategraded);
+        $this->assertNull($unchangedteacher->grade);
+
+        $submission = new class ($vpl, $studentsubmission) extends mod_vpl_submission_CE {
+            /**
+             * Overrides jailreaction to provide a predefined result.
+             */
+            public function jailreaction($action, $processinfo = false) {
+                return [
+                    'interactive' => 0,
+                    'compilation' => '',
+                    'executed' => 1,
+                    'execution' => "Grade :=>> 8\nComment :=>> Automatic feedback\n",
+                ];
+            }
+        };
+        $result = $submission->retrieveresult($processid);
+
+        $savedstudent = $DB->get_record(VPL_SUBMISSIONS, ['id' => $studentsubmission->id], '*', MUST_EXIST);
+        $expectedgrade = get_string('proposedgrade', VPL, $submission->get_grade_core('8'));
+        $this->assertSame($expectedgrade, $result->grade);
+        $this->assertEquals(0, $savedstudent->grader);
+        $this->assertEquals(8, $savedstudent->grade);
+        $this->assertEquals(8, $submission->get_gradebook_grade()->grade);
+        $this->assertSame('Automatic feedback', trim($submission->get_grade_comments()));
+    }
+
+    /**
      * Method to test mod_vpl_submission::remove_grade_reduction in title
      * @covers \mod_vpl_submission::remove_grade_reduction
      */
